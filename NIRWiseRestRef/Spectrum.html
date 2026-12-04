@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Spectrum</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>Spectrum</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">The spectrum of a Measurement.
+<br/><span class="category">Category: Measurement Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">MeasurementKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the measurement that this spectrum belongs to. 1-to-1 relationship.</td></tr>
+<tr><td class="field-name">Absorbance</td><td class="field-type">double[]</td><td><span class="required-badge">Required</span></td><td>The absorbance data of the measurement. For wavelengths, get the <a href="HardwareCfg.html">HardwareCfg</a> associated with the measurement.</td></tr>
+<tr><td class="field-name">WavelengthsInfo</td><td class="field-type"><a href="WavelengthsInfo.html" target="_self">WavelengthsInfo</a></td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

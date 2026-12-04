@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>AppInfo</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>AppInfo</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">Information about an application in relation to the measurements that belong to it.
+<br/><span class="category">Category: Application Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">AppKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The key of the application.</td></tr>
+<tr><td class="field-name">AppName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The name of the application.</td></tr>
+<tr><td class="field-name">Measurements</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The number of measurements collected with this application.</td></tr>
+<tr><td class="field-name">HasReferenceValues</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>Flag that indicates whether any measurements of this application has reference values or not.</td></tr>
+<tr><td class="field-name">MeasurementsFlaggedForCalibration</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The number of measurements that are marked to be used for calibration.</td></tr>
+<tr><td class="field-name">AppAlias</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The alias of the application.</td></tr>
+<tr><td class="field-name">AppDisplayName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">PropInfoList</td><td class="field-type">List&lt;<a href="PropInfo.html" target="_self">PropInfo</a>&gt;</td><td><span class="required-badge">Required</span></td><td>Information about the properties in relation to the reference values</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+<tr><td class="field-name">IsAppDeleted</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td></td></tr>
+</tbody></table>
+</body></html>

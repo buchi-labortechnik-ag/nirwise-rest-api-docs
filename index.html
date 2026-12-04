@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIRWise REST API Documentation</title>
+    <link rel="stylesheet" href="NIRWiseRestRef/styles.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; }
+        .page-layout { display: flex; flex-direction: column; height: 100vh; }
+        .header { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+        .header h1 { font-size: 1.35rem; font-weight: 600; letter-spacing: 0.5px; }
+        .header .subtitle { font-size: 0.85rem; opacity: 0.8; }
+        .header .header-link { margin-left: auto; color: #fff; font-size: 0.85rem; text-decoration: none; padding: 5px 12px; border: 1px solid rgba(255,255,255,0.5); border-radius: 4px; white-space: nowrap; }
+        .header .header-link:hover { background: rgba(255,255,255,0.15); }
+        .main-area { display: flex; flex: 1; overflow: hidden; }
+        .sidebar { width: 300px; min-width: 220px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+        .search-box { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        .search-box input { width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.85rem; outline: none; }
+        .search-box input:focus { border-color: var(--primary); }
+        .tree-nav { flex: 1; overflow-y: auto; padding: 6px 0; }
+        .tree-root > .tree-label { font-weight: 700; font-size: 0.9rem; padding: 8px 14px; cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; color: var(--text); }
+        .tree-root > .tree-label:hover { background: var(--hover-bg); }
+        .tree-root > .tree-label .arrow { transition: transform 0.2s; display: inline-block; font-size: 0.7rem; }
+        .tree-root.collapsed > .tree-children { display: none; }
+        .tree-root.collapsed > .tree-label .arrow { transform: rotate(-90deg); }
+        .tree-children { list-style: none; }
+        .tree-item { padding: 5px 14px 5px 32px; font-size: 0.82rem; cursor: pointer; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tree-item:hover { background: var(--hover-bg); color: var(--primary); }
+        .tree-item.active { background: var(--active-bg); color: var(--primary); font-weight: 600; }
+        .tree-item .method-badge-sm { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 1px 5px; border-radius: 3px; color: #fff; margin-right: 5px; min-width: 38px; text-align: center; text-transform: uppercase; }
+        .content-area { flex: 1; overflow-y: auto; background: #fff; }
+        .content-area iframe { width: 100%; height: 100%; border: none; }
+        .endpoint-detail { padding: 28px 36px; max-width: 960px; }
+        .endpoint-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+        .method-pill { font-size: 0.8rem; font-weight: 700; padding: 4px 14px; border-radius: 4px; color: #fff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .method-GET { background: var(--get); }
+        .method-POST { background: var(--post); }
+        .method-PUT { background: var(--put); }
+        .method-DELETE { background: var(--delete); }
+        .method-PATCH { background: var(--patch); }
+        .badge-sm-GET { background: var(--get); }
+        .badge-sm-POST { background: var(--post); }
+        .badge-sm-PUT { background: var(--put); }
+        .badge-sm-DELETE { background: var(--delete); }
+        .badge-sm-PATCH { background: var(--patch); }
+        .endpoint-path { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.95rem; color: var(--text); font-weight: 600; }
+        .endpoint-func { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 12px; }
+        .endpoint-desc { margin-bottom: 18px; line-height: 1.6; color: var(--text); font-size: 0.9rem; }
+        .section-title { font-size: 0.95rem; font-weight: 600; margin: 18px 0 8px; color: var(--text); }
+        .params-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 0.85rem; }
+        .params-table th { background: var(--table-header); padding: 8px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid var(--border); }
+        .params-table td { padding: 7px 12px; border-bottom: 1px solid var(--border); }
+        .params-table tr:hover td { background: var(--hover-bg); }
+        .responses-list { list-style: none; margin-bottom: 16px; }
+        .responses-list li { padding: 5px 0; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; }
+        .status-code { font-weight: 700; font-family: monospace; min-width: 36px; }
+        .status-2xx { color: var(--get); }
+        .status-4xx { color: #e67e22; }
+        .status-5xx { color: var(--delete); }
+        .welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary); }
+        .welcome-screen h2 { font-size: 1.5rem; margin-bottom: 8px; color: var(--text); }
+        .welcome-screen p { font-size: 0.95rem; }
+        .type-link { color: var(--primary); text-decoration: none; cursor: pointer; }
+        .type-link:hover { text-decoration: underline; }
+        .hidden { display: none !important; }
+
+        .endpoint-group-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); padding: 12px 14px 4px; opacity: 0.7; }
+    </style>
+</head>
+<body>
+<div class="page-layout">
+    <div class="header">
+        <h1>NIRWise REST API</h1>
+        <span class="subtitle">Reference Documentation</span>
+        <a class="header-link" href="swagger.json" download>&#8595; Download OpenAPI spec (swagger.json)</a>
+    </div>
+    <div class="main-area">
+        <div class="sidebar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search models & endpoints..." oninput="filterTree(this.value)">
+            </div>
+            <div class="tree-nav" id="treeNav">
+                <!-- Guides -->
+                <div class="tree-root" id="guidesRoot">
+                    <div class="tree-label" onclick="toggleRoot('guidesRoot')"><span class="arrow">&#9660;</span> Guides</div>
+                    <ul class="tree-children" id="guidesList">
+                        <li class="tree-item" data-type="guide" data-name="General Information" data-src="NIRWiseRestRef/NIRWise.REST.GeneralInfo.html" onclick="showGuide(this)">General Information</li>
+                        <li class="tree-item" data-type="guide" data-name="Authentication" data-src="NIRWise-Authentication.html" onclick="showGuide(this)">Authentication</li>
+                        <li class="tree-item" data-type="guide" data-name="Data Sync &amp; File Endpoints" data-src="NIRWise-REST.html" onclick="showGuide(this)">Data Sync &amp; File Endpoints</li>
+                        <li class="tree-item" data-type="guide" data-name="OData Queries" data-src="NIRWise-Odata.html" onclick="showGuide(this)">OData Queries</li>
+                    </ul>
+                </div>
+                <!-- Models -->
+                <div class="tree-root" id="modelsRoot">
+                    <div class="tree-label" onclick="toggleRoot('modelsRoot')"><span class="arrow">&#9660;</span> Models</div>
+                    <ul class="tree-children" id="modelsList"></ul>
+                </div>
+                <!-- Endpoints -->
+                <div class="tree-root" id="endpointsRoot">
+                    <div class="tree-label" onclick="toggleRoot('endpointsRoot')"><span class="arrow">&#9660;</span> Endpoints</div>
+                    <ul class="tree-children" id="endpointsList"></ul>
+                </div>
+            </div>
+        </div>
+        <div class="content-area" id="contentArea">
+            <div class="welcome-screen" id="welcomeScreen">
+                <h2>NIRWise REST API Reference</h2>
+                <p>Select a model or endpoint from the navigation tree to view details.</p>
+            </div>
+            <iframe id="modelFrame" class="hidden"></iframe>
+            <div id="endpointContent" class="hidden"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const models = [
+    "ApiVersionInfo","Application","AppExt","AppInfo","AppLog","AppViewType",
+    "AuthChallengeRequest","AuthChallengeResponse","AuthLoginRequest","AuthLoginResponse",
+    "Bcv","BcvHistory","BusyResponse",
+    "CalFiles","CalibrationBaseStandardType","CalibrationFlagFilterBy","CalInfo","ChangeHistory",
+    "ColorMetricElementType","ColorMetricType",
+    "DeviceOpCounters",
+    "ExtRef",
+    "HardwareCfg",
+    "IlluminantType",
+    "LampHistory","LampLevel","LicenseInfo",
+    "MeasExt","Measurement","MeasurementMode",
+    "NirWiseFile","NirWiseFileInfo","NirWiseFileList","NirWiseFileLocation","NirWiseFileLocationType","NirWiseState",
+    "ObserverType","OperationType",
+    "PostPredictionType","PredictionType","PropHistogramData","PropInfo","Property","PropResult","PropResultExt","ProximateState",
+    "RefValuesFilterBy",
+    "Spectrum","SystemLampsHistory",
+    "TargetProximateInfo","TextSearchOperator",
+    "WavelengthRange","WavelengthsInfo"
+];
+
+const endpoints = [
+    // API Version
+    {id:"api-version-get", method:"GET", path:"api/api-version", func:"RestApiVersionGet", desc:"Returns an object of type ApiVersionInfo that contains information about version of this REST API.", params:[], responses:[{code:200,type:"ApiVersionInfo"},{code:500},{code:503,type:"BusyResponse"}], group:"System"},
+
+    // Application endpoints
+    {id:"app-ext-get-key", method:"GET", path:"api/v1.0/app-ext?appKey={appKey}", func:"AppExtGetByKey", desc:"Gets the extended application with the specified key/guid. AppExt means the application together with its properties.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"}], responses:[{code:200,type:"AppExt"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-ext-get-name", method:"GET", path:"api/v1.0/app-ext-by-name?appName={appName}", func:"AppExtGetByName", desc:"Gets the extended application with the specified Name but ONLY if it's not logically deleted.", params:[{name:"appName",type:"string",location:"query",optional:false,desc:"The Name of the application"}], responses:[{code:200,type:"AppExt"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-get-key", method:"GET", path:"api/v1.0/app?appKey={appKey}", func:"AppGetByKey", desc:"Gets the application with the specified key.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key/guid of the application to return"}], responses:[{code:200,type:"Application"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-get-name", method:"GET", path:"api/v1.0/app-by-name?appName={appName}", func:"AppGetByName", desc:"Gets the application with the specified name but ONLY if it's not logically deleted.", params:[{name:"appName",type:"string",location:"query",optional:false,desc:"The Name of the application to return"}], responses:[{code:200,type:"Application"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-ext-post", method:"POST", path:"api/v1.0/app-ext", func:"AppExtPost", desc:"Saves the passed in application as a new application in the system. The application must contain at least one property. If the system already contains an application with the same key or name, it returns 409: Conflict.", params:[{name:"appExt",type:"AppExt",location:"body",optional:false,desc:"Application object to insert"}], responses:[{code:201,type:"AppExt"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-create-post", method:"POST", path:"api/v1.0/app-create?appNewName={appNewName}", func:"AppCreatePost", desc:"Creates a new application with the specified name and the default Property1.", params:[{name:"appNewName",type:"string",location:"query",optional:false,desc:"The name for the new application"}], responses:[{code:201,type:"AppExt"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-copy-post", method:"POST", path:"api/v1.0/app-copy?appToCopyKey={appToCopyKey}&appNewName={appNewName}", func:"AppCopyPost", desc:"Creates a new application by copying an existing application identified by appToCopyKey and giving the new application the name specified by appNewName.", params:[{name:"appToCopyKey",type:"Guid",location:"query",optional:false,desc:"The key of the application to copy"},{name:"appNewName",type:"string",location:"query",optional:false,desc:"The name for the new application"}], responses:[{code:201,type:"AppExt"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-home-set", method:"POST", path:"api/v1.0/app-home-set?appKey={appKey}", func:"AppHomeSetPut", desc:"Sets the specified application as home application (for collecting measurements). The function returns before the actual setting is completed. The actual change happens only when the system is in Ready to Measure state. Check status via GET proximate-state.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"}], responses:[{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-put", method:"PUT", path:"api/v1.0/app?appKey={appKey}", func:"AppPut", desc:"Updates an existing application in the system. Changing the name is not allowed. If the application doesn't exist, returns 404.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"},{name:"app",type:"Application",location:"body",optional:false,desc:"Application object to update"}], responses:[{code:200,type:"Application"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-delete", method:"DELETE", path:"api/v1.0/app?appKey={appKey}&logicalDeletionOnly={logicalDeletionOnly}", func:"AppDelete", desc:"Deletes the application if it exists. The application must not contain any measurements.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the app to delete"},{name:"logicalDeletionOnly",type:"bool",location:"query",optional:false,desc:"If true, the application will only be marked as deleted"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+    {id:"app-info-get", method:"GET", path:"api/v1.0/app-info?appKey={appKey}&includeHistogramData={includeHistogramData}", func:"AppInfoGet", desc:"Gets an object that contains information about the application with the specified key.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key/guid of the application"},{name:"includeHistogramData",type:"bool",location:"query",optional:false,desc:"Whether to include histogram data"}], responses:[{code:200,type:"AppInfo"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Application"},
+
+    // AppLog endpoints
+    {id:"app-log-get", method:"GET", path:"api/v1.0/app-log?appLogKey={appLogKey}", func:"AppLogGetByKey", desc:"Gets the AppLog with the specified key/guid.", params:[{name:"appLogKey",type:"Guid",location:"query",optional:false,desc:"The key of the AppLog"}], responses:[{code:200,type:"AppLog"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"AppLog"},
+    {id:"app-log-post", method:"POST", path:"api/v1.0/app-log", func:"AppLogPost", desc:"Saves the passed in AppLog as a new AppLog in the system. If the system already contains an AppLog with the same key, returns 409: Conflict.", params:[{name:"appLog",type:"AppLog",location:"body",optional:false,desc:"The AppLog object to create"}], responses:[{code:201,type:"AppLog"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"AppLog"},
+    {id:"app-log-delete", method:"DELETE", path:"api/v1.0/app-log?appLogKey={appLogKey}&raise404IfNotFound={raise404IfNotFound}", func:"AppLogDelete", desc:"Deletes the AppLog if it exists.", params:[{name:"appLogKey",type:"Guid",location:"query",optional:false,desc:"The key of the AppLog to delete"},{name:"raise404IfNotFound",type:"bool",location:"query",optional:false,desc:"Returns 404 if the specified key is not found"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"AppLog"},
+
+    // Authentication
+    {id:"auth-challenge", method:"POST", path:"api/v1.0/auth/challenge", func:"Challenge", desc:"Step 1: Request a challenge nonce for HMAC authentication. The client sends its current UTC timestamp. The server validates clock drift (max 10 seconds). On success, returns a single-use nonce valid for 60 seconds and the server's unique key (ServerKey). If no password is configured on the server, authentication is not required.", params:[{name:"request",type:"AuthChallengeRequest",location:"body",optional:false,desc:"The client's UTC timestamp for clock drift validation"}], responses:[{code:200,type:"AuthChallengeResponse"},{code:400,type:"AuthChallengeResponse"}], group:"Authentication"},
+    {id:"auth-login", method:"POST", path:"api/v1.0/auth/login", func:"Login", desc:"Step 2: Authenticate using HMAC-SHA256 challenge-response. Compute proof as: Base64(HMAC-SHA256(key=UTF8(password), data=UTF8(nonce))). On success, returns a bearer token with sliding expiration bound to the client's IP. Include in Authorization header: Bearer &lt;token&gt;.", params:[{name:"request",type:"AuthLoginRequest",location:"body",optional:false,desc:"The nonce from the challenge response and the computed HMAC proof"}], responses:[{code:200,type:"AuthLoginResponse"},{code:401,type:"AuthLoginResponse"}], group:"Authentication"},
+    {id:"auth-logout", method:"POST", path:"api/v1.0/auth/logout", func:"Logout", desc:"Invalidates the current bearer token (logout). After calling this, the token can no longer be used and the client must re-authenticate.", params:[], responses:[{code:200}], group:"Authentication"},
+
+    // Backup
+    {id:"backup-last-info", method:"GET", path:"api/v1.0/last-backup-info", func:"MostRecentBackupInfoGet", desc:"Gets information about the most recent backup.", params:[], responses:[{code:200,type:"NirWiseFileInfo"},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Backup"},
+    {id:"backup-list-info", method:"GET", path:"api/v1.0/backup-list-info", func:"BackupInfoListGet", desc:"Gets a list of NirWiseFileInfo items containing information about existing backup files.", params:[], responses:[{code:200,type:"IList&lt;NirWiseFileInfo&gt;"},{code:500},{code:503,type:"BusyResponse"}], group:"Backup"},
+    {id:"backup-post", method:"POST", path:"api/v1.0/backup?backupFileName={backupFileName}", func:"BackupPost", desc:"Creates a new backup. If backupFileName is set, the backup is saved with that name; otherwise, a default name is used. If the file already exists, it will be overwritten.", params:[{name:"backupFileName",type:"string",location:"query",optional:true,desc:"Optional file name for the backup"}], responses:[{code:201,type:"NirWiseFileInfo"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"Backup"},
+    {id:"backup-download", method:"GET", path:"api/v1.0/backup-download?backupFileName={backupFileName}", func:"BackupDownload", desc:"Downloads the specified backup in streaming.", params:[{name:"backupFileName",type:"string",location:"query",optional:false,desc:"The backup file name to download"}], responses:[{code:200},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Backup"},
+    {id:"backup-delete", method:"DELETE", path:"api/v1.0/backup?backupFileName={backupFileName}", func:"BackupDelete", desc:"Deletes the backup file if it exists.", params:[{name:"backupFileName",type:"string",location:"query",optional:false,desc:"The name of the file to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Backup"},
+
+    // BCV
+    {id:"bcv-list-get", method:"GET", path:"api/v1.0/bcv-list", func:"Get", desc:"Gets the list of the current BCVs.", params:[], responses:[{code:200,type:"ResultSet&lt;Bcv&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"BCV"},
+    {id:"bcv-get", method:"GET", path:"api/v1.0/bcv?bcvKey={bcvKey}", func:"BcvGetByKey", desc:"Gets the Bcv with the specified key/guid.", params:[{name:"bcvKey",type:"Guid",location:"query",optional:false,desc:"The key of the Bcv"}], responses:[{code:200,type:"Bcv"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"BCV"},
+    {id:"bcv-post", method:"POST", path:"api/v1.0/bcv", func:"BcvPost", desc:"Saves the passed in Bcv as a new Bcv in the system. If a Bcv with the same key exists, returns 409.", params:[{name:"bcv",type:"Bcv",location:"body",optional:false,desc:"The Bcv object to create"}], responses:[{code:201,type:"Bcv"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"BCV"},
+    {id:"bcv-delete", method:"DELETE", path:"api/v1.0/bcv?bcvKey={bcvKey}", func:"BcvDelete", desc:"Deletes the Bcv if it exists.", params:[{name:"bcvKey",type:"Guid",location:"query",optional:false,desc:"The key of the Bcv to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"BCV"},
+
+    // BCV History
+    {id:"bcv-history-get", method:"GET", path:"api/v1.0/bcv-history?bcvHistoryKey={bcvHistoryKey}", func:"BcvHistoryGetByKey", desc:"Gets the BcvHistory with the specified key/guid.", params:[{name:"bcvHistoryKey",type:"Guid",location:"query",optional:false,desc:"The key of the BcvHistory"}], responses:[{code:200,type:"BcvHistory"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"BCV History"},
+    {id:"bcv-history-list", method:"GET", path:"api/v1.0/bcv-history-list?bcvHistoryKey={bcvHistoryKey}", func:"BcvHistoryList", desc:"Gets the list of requested BcvHistory items with the specified keys/guids.", params:[{name:"bcvHistoryKey",type:"Guid[]",location:"query",optional:false,desc:"The keys of the BcvHistory items to return"}], responses:[{code:200,type:"ResultSet&lt;BcvHistory&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"BCV History"},
+    {id:"history-of-bcv", method:"GET", path:"api/v1.0/history-of-bcv?bcvKey={bcvKey}", func:"BcvHistoryOfBcv", desc:"Gets the history items of the specified Bcv.", params:[{name:"bcvKey",type:"Guid",location:"query",optional:false,desc:"The key of the Bcv"}], responses:[{code:200,type:"BcvHistory[]"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"BCV History"},
+
+    // Calibration
+    {id:"cal-list-get", method:"GET", path:"api/v1.0/calibration-list", func:"CalInfoListGet", desc:"Gets the list of calibration info items.", params:[], responses:[{code:200,type:"CalInfo[]"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Calibration"},
+    {id:"app-cal-delete", method:"DELETE", path:"api/v1.0/app-cal-delete?appName={appName}", func:"AppCalDelete", desc:"Deletes the calibration files for the specified application.", params:[{name:"appName",type:"string",location:"query",optional:false,desc:"The name of the application"}], responses:[{code:200,type:"CalInfo[]"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Calibration"},
+    {id:"prop-cal-delete", method:"DELETE", path:"api/v1.0/prop-cal-delete?appName={appName}&propName={propName}", func:"PropCalDelete", desc:"Deletes the calibration files for the specified property of an application.", params:[{name:"appName",type:"string",location:"query",optional:false,desc:"The name of the application"},{name:"propName",type:"string",location:"query",optional:false,desc:"The name of the property"}], responses:[{code:200,type:"CalInfo[]"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Calibration"},
+    {id:"cal-app-download", method:"GET", path:"api/v1.0/calibration-app-download?appName={appName}", func:"AppDownload", desc:"Gets the application calibration files (prj, cal, tsv, rtf, md) as a zip in streaming.", params:[{name:"appName",type:"string",location:"query",optional:false,desc:"The name of the app"}], responses:[{code:200},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Calibration"},
+    {id:"cal-prop-download", method:"GET", path:"api/v1.0/calibration-prop-download?appName={appName}&propName={propName}", func:"PropDownload", desc:"Gets the property calibration files (prj, cal, tsv, rtf, md) as a zip in streaming.", params:[{name:"appName",type:"string",location:"query",optional:false,desc:"The name of the app"},{name:"propName",type:"string",location:"query",optional:false,desc:"The name of the property"}], responses:[{code:200},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Calibration"},
+    {id:"cal-upload", method:"PUT/POST", path:"api/v1.0/calibration-upload", func:"CalUpload", desc:"Uploads a calibration file in streaming.", params:[{name:"file",type:"IFormFile",location:"body (multipart)",optional:false,desc:"The file to upload"}], responses:[{code:200,type:"NirWiseFileInfo"},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Calibration"},
+
+    // Change History
+    {id:"change-history-get", method:"GET", path:"api/v1.0/change-history?previousChangeId={previousChangeId}&timestampLocal={timestampLocal}&includeEntityInResponse={includeEntityInResponse}&entitiesToIgnore={entitiesToIgnore}", func:"NextChangeGet", desc:"Gets the next change history entry. If neither previousChangeId nor timestampLocal are specified, returns the very first (oldest) entry. If previousChangeId is specified, returns the next entry greater than the specified id. The actual result type is ChangeHistory&lt;T&gt; where T is the entity type.", params:[{name:"previousChangeId",type:"long?",location:"query",optional:true,desc:"The id of the last ChangeHistory item the client processed"},{name:"timestampLocal",type:"DateTime?",location:"query",optional:true,desc:"Avoid using this; use previousChangeId instead. Start from a specific point in time."},{name:"includeEntityInResponse",type:"bool",location:"query",optional:true,desc:"Whether to include the entity object in the response. Default: false."},{name:"entitiesToIgnore",type:"string?",location:"query",optional:true,desc:"Comma-separated list of entity names to ignore"}], responses:[{code:200,type:"ChangeHistory"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"Change History"},
+
+    // ExtRef
+    {id:"ext-ref-get", method:"GET", path:"api/v1.0/ext-ref?extRefKey={extRefKey}", func:"ExtRefGetByKey", desc:"Gets the ExtRef with the specified key/guid.", params:[{name:"extRefKey",type:"Guid",location:"query",optional:false,desc:"The key of the ExtRef"}], responses:[{code:200,type:"ExtRef"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"ExtRef"},
+    {id:"ext-ref-list-get", method:"GET", path:"api/v1.0/ext-ref-list?extRefKeys={extRefKeys}", func:"ExtRefGetByKeys", desc:"Gets an array of ExtRef items with the specified keys.", params:[{name:"extRefKeys",type:"Guid[]",location:"query",optional:false,desc:"The keys of the ExtRef items"}], responses:[{code:200,type:"ExtRef[]"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"ExtRef"},
+    {id:"ext-ref-post", method:"POST", path:"api/v1.0/ext-ref", func:"ExtRefPost", desc:"Saves the passed in ExtRef as a new ExtRef in the system.", params:[{name:"extRef",type:"ExtRef",location:"body",optional:false,desc:"The ExtRef object to create"}], responses:[{code:201,type:"ExtRef"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"ExtRef"},
+    {id:"ext-ref-delete", method:"DELETE", path:"api/v1.0/ext-ref?extRefKey={extRefKey}", func:"ExtRefDelete", desc:"Deletes the ExtRef if it exists.", params:[{name:"extRefKey",type:"Guid",location:"query",optional:false,desc:"The key of the ExtRef to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"ExtRef"},
+
+    // File Operations
+    {id:"file-info-get", method:"GET", path:"api/v1.0/file-info?fileName={fileName}&fileLocation={fileLocation}", func:"FileInfoGet", desc:"Gets file info for the specified file at the given NIRWise location.", params:[{name:"fileName",type:"string",location:"query",optional:false,desc:"The name of the file"},{name:"fileLocation",type:"string",location:"query",optional:false,desc:"See NirWiseFileLocation for possible values"}], responses:[{code:200,type:"NirWiseFileInfo"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"File Operations"},
+    {id:"file-list-get", method:"GET", path:"api/v1.0/file-list?fileLocation={fileLocation}&filesPattern={filesPattern}&timestampBeginUtc={timestampBeginUtc}&timestampEndUtc={timestampEndUtc}", func:"FileListGet", desc:"Gets the list of files from the specified NIRWise file location. Optionally filter by pattern and/or timestamps.", params:[{name:"fileLocation",type:"string",location:"query",optional:false,desc:"See NirWiseFileLocation for possible values"},{name:"filesPattern",type:"string",location:"query",optional:true,desc:"Optional. Example: *.prj"},{name:"timestampBeginUtc",type:"DateTime?",location:"query",optional:true,desc:"Optional. Only files with LastWriteUtc greater than this"},{name:"timestampEndUtc",type:"DateTime?",location:"query",optional:true,desc:"Optional. Only files with LastWriteUtc smaller than this"}], responses:[{code:200,type:"NirWiseFileList"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"File Operations"},
+    {id:"file-download", method:"GET", path:"api/v1.0/file-download?fileName={fileName}&fileLocation={fileLocation}", func:"FileDownload", desc:"Downloads the specified file in streaming.", params:[{name:"fileName",type:"string",location:"query",optional:false,desc:"The name of the file"},{name:"fileLocation",type:"string",location:"query",optional:false,desc:"The NIRWise location of the file"}], responses:[{code:200},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"File Operations"},
+    {id:"file-upload-post", method:"POST", path:"api/v1.0/file-upload?fileName={fileName}&fileLocation={fileLocation}", func:"FileUploadPost", desc:"Uploads a file and saves it as a new file. If it already exists, returns 409.", params:[{name:"fileName",type:"string",location:"query",optional:false,desc:"The name of the file"},{name:"fileLocation",type:"string",location:"query",optional:false,desc:"NIRWise location"},{name:"file",type:"IFormFile",location:"body (multipart)",optional:false,desc:"The file to upload"}], responses:[{code:201,type:"NirWiseFileInfo"},{code:400},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"File Operations"},
+    {id:"file-upload-put", method:"PUT", path:"api/v1.0/file-upload?fileName={fileName}&fileLocation={fileLocation}", func:"FileUploadPut", desc:"Uploads a file and updates an existing file. If it doesn't exist, returns 404.", params:[{name:"fileName",type:"string",location:"query",optional:false,desc:"The name of the file"},{name:"fileLocation",type:"string",location:"query",optional:false,desc:"NIRWise location"},{name:"file",type:"IFormFile",location:"body (multipart)",optional:false,desc:"The file to upload"}], responses:[{code:200,type:"NirWiseFileInfo"},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"File Operations"},
+    {id:"file-delete", method:"DELETE", path:"api/v1.0/file?fileName={fileName}&fileLocation={fileLocation}&return404IfNotFound={return404IfNotFound}", func:"FileDelete", desc:"Deletes the specified file from NIRWise data space.", params:[{name:"fileName",type:"string",location:"query",optional:false,desc:"The file name"},{name:"fileLocation",type:"string",location:"query",optional:false,desc:"The file location"},{name:"return404IfNotFound",type:"bool",location:"query",optional:false,desc:"Whether to return 404 if not found"}], responses:[{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"File Operations"},
+
+    // Hardware
+    {id:"hardware-cfg-get", method:"GET", path:"api/v1.0/hardware-cfg?hardwareCfgKey={hardwareCfgKey}&includeWavelengths={includeWavelengths}", func:"HardwareCfgGetByKey", desc:"Gets the HardwareCfg with the specified key/guid.", params:[{name:"hardwareCfgKey",type:"Guid",location:"query",optional:false,desc:"The key of the HardwareCfg"},{name:"includeWavelengths",type:"bool",location:"query",optional:false,desc:"Whether to include wavelengths"}], responses:[{code:200,type:"HardwareCfg"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Hardware"},
+    {id:"op-counters-get", method:"GET", path:"api/v1.0/operational-counters", func:"OperationalCountersGet", desc:"Returns an object of type DeviceOpCounters that contains info about the operational counters of the proximate system.", params:[], responses:[{code:200,type:"DeviceOpCounters"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Hardware"},
+    {id:"hardware-cfg-current", method:"GET", path:"api/v1.0/hardware-cfg-current?includeWavelengths={includeWavelengths}", func:"HardwareCfgCurrentGet", desc:"Gets the HardwareCfg of the current Proximate.", params:[{name:"includeWavelengths",type:"bool",location:"query",optional:false,desc:"Whether to include wavelengths"}], responses:[{code:200,type:"HardwareCfg"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Hardware"},
+    {id:"hardware-cfg-post", method:"POST", path:"api/v1.0/hardware-cfg", func:"HardwareCfgPost", desc:"Saves the passed in HardwareCfg as a new HardwareCfg in the system.", params:[{name:"hardwareCfg",type:"HardwareCfg",location:"body",optional:false,desc:"The HardwareCfg object to create"}], responses:[{code:201,type:"HardwareCfg"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Hardware"},
+    {id:"hardware-cfg-delete", method:"DELETE", path:"api/v1.0/hardware-cfg?hardwareCfgKey={hardwareCfgKey}", func:"HardwareCfgDelete", desc:"Deletes the HardwareCfg if it exists.", params:[{name:"hardwareCfgKey",type:"Guid",location:"query",optional:false,desc:"The key of the HardwareCfg to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Hardware"},
+    {id:"hardware-status", method:"GET", path:"api/v1.0/hardware-status", func:"HardwareStatus", desc:"Gets the hardware-status of the current Proximate.", params:[], responses:[{code:200,type:"HardwareCfg"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Hardware"},
+
+    // Licenses
+    {id:"licenses-info", method:"GET", path:"api/v1.0/licenses-info", func:"LicensesInfoGet", desc:"Returns an array of LicenseInfo objects.", params:[], responses:[{code:200,type:"IList&lt;LicenseInfo&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Licenses"},
+
+    // Measurement
+    {id:"meas-ext-get", method:"GET", path:"api/v1.0/meas-ext?measKey={measKey}&includeResults={includeResults}&includeSpectrum={includeSpectrum}", func:"MeasExtGetByKey", desc:"Gets the extended measurement with the specified key/guid. MeasExt means the measurement together with the Results and Spectrum.", params:[{name:"measKey",type:"Guid",location:"query",optional:false,desc:"The key of the measurement"},{name:"includeResults",type:"bool",location:"query",optional:true,desc:"Include results; default: true"},{name:"includeSpectrum",type:"bool",location:"query",optional:true,desc:"Include spectrum; default: false"}], responses:[{code:200,type:"MeasExt"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Measurement"},
+    {id:"meas-get", method:"GET", path:"api/v1.0/meas?measKey={measKey}", func:"MeasGetByKey", desc:"Gets the measurement with the specified key.", params:[{name:"measKey",type:"Guid",location:"query",optional:false,desc:"The key/guid of the measurement"}], responses:[{code:200,type:"Measurement"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Measurement"},
+    {id:"meas-ext-post", method:"POST", path:"api/v1.0/meas-ext", func:"MeaExtPost", desc:"Saves a new measurement. Must contain results and spectrum. If a measurement with the same key exists, returns 409.", params:[{name:"meas",type:"MeasExt",location:"body",optional:false,desc:"The MeasExt object to create"}], responses:[{code:201,type:"MeasExt"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Measurement"},
+    {id:"meas-put", method:"PUT", path:"api/v1.0/meas?measKey={measKey}", func:"MeasPut", desc:"Updates an existing measurement. If it doesn't exist, returns 404.", params:[{name:"measKey",type:"Guid",location:"query",optional:false,desc:"The key of the measurement"},{name:"meas",type:"Measurement",location:"body",optional:false,desc:"The Measurement object to update"}], responses:[{code:200,type:"Measurement"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Measurement"},
+    {id:"meas-delete", method:"DELETE", path:"api/v1.0/meas?measKeys={measKeys}", func:"MeasDeleteByKey", desc:"Deletes the measurement(s) if they exist; also deletes results and spectra. Cannot delete if measurement has reference values.", params:[{name:"measKeys",type:"Guid[]",location:"query",optional:false,desc:"The keys of the measurements to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Measurement"},
+
+    // Property
+    {id:"props-of-app", method:"GET", path:"api/v1.0/props-of-app?appKey={appKey}", func:"PropListOfAppGet", desc:"Gets the list of properties that belong to the specified application.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"}], responses:[{code:200,type:"IList&lt;Property&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Property"},
+    {id:"prop-get", method:"GET", path:"api/v1.0/prop?propKey={propKey}", func:"PropGetByKey", desc:"Gets the Property with the specified key/guid.", params:[{name:"propKey",type:"Guid",location:"query",optional:false,desc:"The key of the Property"}], responses:[{code:200,type:"Property"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Property"},
+    {id:"prop-post", method:"POST", path:"api/v1.0/prop", func:"PropPost", desc:"Saves a new property. If one with the same key or same name in the application scope exists, returns 409.", params:[{name:"prop",type:"Property",location:"body",optional:false,desc:"The Property object to create"}], responses:[{code:201,type:"Property"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Property"},
+    {id:"prop-put", method:"PUT", path:"api/v1.0/prop?propKey={propKey}", func:"PropPut", desc:"Updates an existing property. Changing the name is not allowed. If it doesn't exist, returns 404.", params:[{name:"propKey",type:"Guid",location:"query",optional:false,desc:"The key of the Property"},{name:"prop",type:"Property",location:"body",optional:false,desc:"The Property object to update"}], responses:[{code:200,type:"Property"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Property"},
+    {id:"prop-delete", method:"DELETE", path:"api/v1.0/prop?propKey={propKey}", func:"PropDelete", desc:"Deletes the Property if it exists.", params:[{name:"propKey",type:"Guid",location:"query",optional:false,desc:"The key of the Property to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Property"},
+    {id:"prop-patch", method:"PATCH", path:"api/v1.0/prop?propKey={propKey}&bias={bias}&slope={slope}", func:"PropPatch", desc:"Partial update of Property: only Bias and Slope.", params:[{name:"propKey",type:"Guid",location:"query",optional:false,desc:"The key of the Property"},{name:"bias",type:"float",location:"query",optional:false,desc:"The new Bias"},{name:"slope",type:"float",location:"query",optional:false,desc:"The new Slope"}], responses:[{code:200,type:"Property"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"Property"},
+
+    // PropResult
+    {id:"prop-result-list-of-meas", method:"GET", path:"api/v1.0/prop-result-list-of-meas?measKey={measKey}", func:"PropResultsOfMeasGet", desc:"Gets the list of PropResult items belonging to the specified Measurement.", params:[{name:"measKey",type:"Guid",location:"query",optional:false,desc:"The key of the Measurement"}], responses:[{code:200,type:"IList&lt;PropResult&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-result-get", method:"GET", path:"api/v1.0/prop-result?propResultKey={propResultKey}", func:"PropResultGetByKey", desc:"Gets the PropResult with the specified key/guid.", params:[{name:"propResultKey",type:"Guid",location:"query",optional:false,desc:"The key of the PropResult"}], responses:[{code:200,type:"PropResult"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-results-of-prop", method:"GET", path:"api/v1.0/prop-results-of-prop?appKey={appKey}&propertyKey={propertyKey}", func:"ResultsOfPropCounter", desc:"Gets the count of the results of a property. Returns -1 on error.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"},{name:"propertyKey",type:"Guid",location:"query",optional:false,desc:"The key of the property"}], responses:[{code:200,type:"PropResult"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-result-post", method:"POST", path:"api/v1.0/prop-result", func:"PropResultPost", desc:"Saves a new PropResult. If one with the same key exists, returns 409.", params:[{name:"propResult",type:"PropResult",location:"body",optional:false,desc:"The PropResult object to create"}], responses:[{code:201,type:"PropResult"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-result-put", method:"PUT", path:"api/v1.0/prop-result?propResultKey={propResultKey}", func:"PropResultPut", desc:"Updates an existing PropResult.", params:[{name:"propResultKey",type:"Guid",location:"query",optional:false,desc:"The key of the PropResult"},{name:"propResult",type:"PropResult",location:"body",optional:false,desc:"The PropResult object to update"}], responses:[{code:200,type:"PropResult"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-result-delete", method:"DELETE", path:"api/v1.0/prop-result?propResultKey={propResultKey}", func:"PropResultDelete", desc:"Deletes the PropResult if it exists.", params:[{name:"propResultKey",type:"Guid",location:"query",optional:false,desc:"The key of the PropResult to delete"}], responses:[{code:204},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-result-patch", method:"PATCH", path:"api/v1.0/prop-result?propResultKey={propResultKey}&referenceValue={referenceValue}", func:"PropResultPatch", desc:"Updates the reference value of the result. Null is a valid value.", params:[{name:"propResultKey",type:"Guid",location:"query",optional:false,desc:"The key of the PropResult"},{name:"referenceValue",type:"float?",location:"query",optional:false,desc:"The new reference value (null is valid)"}], responses:[{code:200,type:"PropResult"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+
+    // PropResultExt
+    {id:"prop-result-ext-list", method:"GET", path:"api/v1.0/prop-result-ext-list-of-meas?measKey={measKey}", func:"PropResultExtListOfMeasGet", desc:"Gets the list of PropResultExt items belonging to the specified Measurement.", params:[{name:"measKey",type:"Guid",location:"query",optional:false,desc:"The key of the Measurement"}], responses:[{code:200,type:"IList&lt;PropResultExt&gt;"},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+    {id:"prop-result-ext-get", method:"GET", path:"api/v1.0/prop-result-ext?propResultKey={propResultKey}", func:"PropResultExtGetByKey", desc:"Gets the PropResultExt with the specified key/guid. PropResultExt is a PropResult with extra fields for UI display.", params:[{name:"propResultKey",type:"Guid",location:"query",optional:false,desc:"The key of the PropResult"}], responses:[{code:200,type:"PropResultExt"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"PropResult"},
+
+    // System State
+    {id:"proximate-state", method:"GET", path:"api/v1.0/proximate-state", func:"ProximateStateGet", desc:"Returns an object of type ProximateState that contains information about the state of the NIRWise system.", params:[], responses:[{code:200,type:"ProximateState"},{code:500},{code:503,type:"BusyResponse"}], group:"System"},
+    {id:"check-remote", method:"GET", path:"api/v1.0/check-remote-connection?remoteProximateAddress={remoteProximateAddress}&timeoutMs={timeoutMs}&state={state}", func:"CheckConnectionToProximate", desc:"Checks the connection to a remote Proximate system.", params:[{name:"remoteProximateAddress",type:"string",location:"query",optional:false,desc:"The address of the remote Proximate (e.g. http://someIP:port)"},{name:"timeoutMs",type:"int",location:"query",optional:false,desc:"Timeout in milliseconds"},{name:"state",type:"string",location:"query",optional:true,desc:"Optional state parameter"}], responses:[{code:200,type:"TargetProximateInfo"},{code:500},{code:503,type:"BusyResponse"}], group:"System"},
+    {id:"qr-meas", method:"GET/POST/PUT", path:"api/v1.0/qr-meas?measMetadata={measMetadata}", func:"MeasMetadata", desc:"Gets or sets the measurement metadata (QR code data).", params:[{name:"measMetadata",type:"string",location:"query",optional:true,desc:"The measurement metadata"}], responses:[{code:200},{code:500},{code:503,type:"BusyResponse"}], group:"System"},
+
+    // Spectrum
+    {id:"spectrum-get", method:"GET", path:"api/v1.0/spectrum?measKey={measKey}&includeWavelengthInfo={includeWavelengthInfo}", func:"SpectrumGetByKey", desc:"Gets the Spectrum with the specified measurement key/guid.", params:[{name:"measKey",type:"Guid",location:"query",optional:false,desc:"The key of the Measurement"},{name:"includeWavelengthInfo",type:"bool",location:"query",optional:true,desc:"Whether to include wavelength info; default: false"}], responses:[{code:200,type:"Spectrum"},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"Spectrum"},
+
+    // OData Endpoints
+    {id:"odata-app-ext-list", method:"GET", path:"odata/v1.0/AppExtList?{ODataQuery}", func:"Get (AppExtList)", desc:"Gets a list of extended applications (with properties) using OData query options ($filter, $orderby, $top, $skip, $select).", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-app-list", method:"GET", path:"odata/v1.0/AppList?{ODataQuery}", func:"Get (AppList)", desc:"Gets a list of Application objects using OData query options.", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-app-patch", method:"PATCH", path:"odata/v1.0/AppList({appKey})", func:"Patch (AppList)", desc:"Partial update of an Application with the given key. Body must contain JSON with properties to update.", params:[{name:"appKey",type:"Guid",location:"path",optional:false,desc:"The key of the Application"},{name:"appDelta",type:"Delta&lt;Application&gt;",location:"body",optional:false,desc:"JSON object with properties to update"}], responses:[{code:200,type:"Application"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-applog-list", method:"GET", path:"odata/v1.0/AppLogList?{ODataQuery}", func:"Get (AppLogList)", desc:"Gets a list of AppLog items using OData query options.", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-bcvhistory-list", method:"GET", path:"odata/v1.0/BcvHistoryList?{ODataQuery}", func:"Get (BcvHistoryList)", desc:"Gets a list of BcvHistory items using OData query options.", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-bcv-list", method:"GET", path:"odata/v1.0/BcvList?{ODataQuery}", func:"Get (BcvList)", desc:"Gets a list of Bcv items using OData query options.", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-bcv-patch", method:"PATCH", path:"odata/v1.0/BcvList({bcvKey})", func:"Patch (BcvList)", desc:"Partial update of a Bcv with the given key.", params:[{name:"bcvKey",type:"Guid",location:"path",optional:false,desc:"The key of the Bcv"},{name:"bcvDelta",type:"Delta&lt;Bcv&gt;",location:"body",optional:false,desc:"JSON object with properties to update"}], responses:[{code:200,type:"Bcv"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-hwcfg-list", method:"GET", path:"odata/v1.0/HardwareCfgList?{ODataQuery}", func:"Get (HardwareCfgList)", desc:"Gets a list of HardwareCfg items using OData query options.", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-meas-counter", method:"GET", path:"odata/v1.0/MeasCounter?refValuesFilterBy={refValuesFilterBy}&{ODataQuery}", func:"Get (MeasCounter)", desc:"Returns the number of measurements satisfying the criteria. Supports filtering by reference values (All, OnlyWithRefValues, OnlyWithoutRefValues).", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData filter expression"}], responses:[{code:200,type:"int"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-measext-list", method:"GET", path:"odata/v1.0/MeasExtList?refValuesFilterBy={refValuesFilterBy}&{ODataQuery}", func:"Get (MeasExtList)", desc:"Returns MeasExt items. Can include results and/or spectrum. Supports OData query options and refValuesFilterBy.", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IAsyncEnumerable&lt;object&gt;"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-measext-list-byname", method:"GET", path:"odata/v1.0/MeasExtList?refValuesFilterBy={refValuesFilterBy}&appName={appName}&useAlias={useAlias}&searchOperator={searchOperator}&isAppSearchNegated={isAppSearchNegated}&{ODataQuery}", func:"Get (MeasExtList by AppName)", desc:"Returns MeasExt items filtered by application name/alias with search operator.", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"appName",type:"string",location:"query",optional:false,desc:"Application name (or part of it)"},{name:"useAlias",type:"bool",location:"query",optional:false,desc:"Search by Alias instead of Name"},{name:"searchOperator",type:"TextSearchOperator",location:"query",optional:false,desc:"StartsWith, EndsWith, Contains"},{name:"isAppSearchNegated",type:"bool",location:"query",optional:false,desc:"If true, negates the search operator"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IAsyncEnumerable&lt;object&gt;"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-measext-list-bykey", method:"GET", path:"odata/v1.0/MeasExtList?refValuesFilterBy={refValuesFilterBy}&appKey={appKey}&isAppSearchNegated={isAppSearchNegated}&{ODataQuery}", func:"Get (MeasExtList by AppKey)", desc:"Returns MeasExt items filtered by application key.", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"appKey",type:"Guid",location:"query",optional:false,desc:"Application key"},{name:"isAppSearchNegated",type:"bool",location:"query",optional:false,desc:"If true, negates the search"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IAsyncEnumerable&lt;object&gt;"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-measext-stream", method:"GET", path:"odata/v1.0/MeasExtStream?refValuesFilterBy={refValuesFilterBy}&appName={appName}&useAlias={useAlias}&searchOperator={searchOperator}&isAppSearchNegated={isAppSearchNegated}&{ODataQuery}", func:"Get (MeasExtStream)", desc:"Returns MeasExt items as a stream. Streaming means results are returned as they are produced, saving memory. Not subject to threshold limits.", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"appName",type:"string",location:"query",optional:false,desc:"Application name"},{name:"useAlias",type:"bool",location:"query",optional:false,desc:"Search by Alias"},{name:"searchOperator",type:"TextSearchOperator",location:"query",optional:false,desc:"StartsWith, EndsWith, Contains"},{name:"isAppSearchNegated",type:"bool",location:"query",optional:false,desc:"If true, negates search"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IEnumerable&lt;object&gt;"},{code:400},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-meas-list", method:"GET", path:"odata/v1.0/MeasList?refValuesFilterBy={refValuesFilterBy}&{ODataQuery}", func:"Get (MeasList)", desc:"Returns Measurement items using OData query options and refValuesFilterBy.", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-meas-patch", method:"PATCH", path:"odata/v1.0/MeasList({measKey})", func:"Patch (MeasList)", desc:"Partial update of a Measurement with the given key.", params:[{name:"measKey",type:"Guid",location:"path",optional:false,desc:"The key of the Measurement"},{name:"measDelta",type:"Delta&lt;Measurement&gt;",location:"body",optional:false,desc:"JSON object with properties to update"}], responses:[{code:200,type:"Property"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-meas-stream", method:"GET", path:"odata/v1.0/MeasStream?refValuesFilterBy={refValuesFilterBy}&{ODataQuery}", func:"Get (MeasStream)", desc:"Returns Measurement items as a stream. Streaming returns results as they are produced.", params:[{name:"refValuesFilterBy",type:"RefValuesFilterBy",location:"query",optional:false,desc:"All, OnlyWithRefValues, or OnlyWithoutRefValues"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-prop-list", method:"GET", path:"odata/v1.0/PropList?{ODataQuery}", func:"Get (PropList)", desc:"Returns Property items using OData query options.", params:[{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"An OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-prop-patch", method:"PATCH", path:"odata/v1.0/PropList({propKey})", func:"Patch (PropList)", desc:"Partial update of a Property with the given key.", params:[{name:"propKey",type:"Guid",location:"path",optional:false,desc:"The key of the Property"},{name:"propDelta",type:"Delta&lt;Property&gt;",location:"body",optional:false,desc:"JSON object with properties to update"}], responses:[{code:200,type:"Property"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-propresultext-list", method:"GET", path:"odata/v1.0/PropResultExtList?appKey={appKey}&{ODataQuery}", func:"Get (PropResultExtList)", desc:"Returns PropResultExt items for the specified application. PropResultExt includes extra fields: PropertyName, PropertyAlias, PredictionType, WavelengthRange. Cannot filter/sort by these extra fields.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-propresultext-stream", method:"GET", path:"odata/v1.0/PropResultExtStream?appKey={appKey}&{ODataQuery}", func:"Get (PropResultExtStream)", desc:"Returns PropResultExt items as a stream for the specified application.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-propresult-list", method:"GET", path:"odata/v1.0/PropResultList?appKey={appKey}&{ODataQuery}", func:"Get (PropResultList)", desc:"Returns PropResult items for the specified application using OData query options.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the application"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"IList&lt;object&gt;"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-propresult-patch", method:"PATCH", path:"odata/v1.0/PropResultList({propResultKey})", func:"Patch (PropResultList)", desc:"Partial update of a PropResult with the given key.", params:[{name:"propResultKey",type:"Guid",location:"path",optional:false,desc:"The key of the PropResult"},{name:"propResultDelta",type:"Delta&lt;PropResult&gt;",location:"body",optional:false,desc:"JSON object with properties to update"}], responses:[{code:200,type:"PropResult"},{code:400},{code:404},{code:409},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+    {id:"odata-propresult-counter", method:"GET", path:"odata/v1.0/PropResultsCounter?appKey={appKey}&{ODataQuery}", func:"Get (PropResultsCounter)", desc:"Returns the number of PropResult items for a specific application satisfying the OData criteria.", params:[{name:"appKey",type:"Guid",location:"query",optional:false,desc:"The key of the Application"},{name:"ODataQuery",type:"ODataQueryOptions",location:"query",optional:false,desc:"OData query expression"}], responses:[{code:200,type:"int"},{code:400},{code:404},{code:500},{code:503,type:"BusyResponse"}], group:"OData"},
+];
+
+const modelSet = new Set(models);
+
+// ============================================================
+// RENDER TREE
+// ============================================================
+function renderModelsTree() {
+    const ul = document.getElementById('modelsList');
+    ul.innerHTML = models.map(m =>
+        `<li class="tree-item" data-type="model" data-name="${m}" onclick="showModel('${m}')">${m}</li>`
+    ).join('');
+}
+
+function renderEndpointsTree() {
+    const ul = document.getElementById('endpointsList');
+    let lastGroup = '';
+    let html = '';
+    endpoints.forEach(ep => {
+        if (ep.group !== lastGroup) {
+            html += `<li class="endpoint-group-title">${ep.group}</li>`;
+            lastGroup = ep.group;
+        }
+        const methods = ep.method.split('/');
+        const badges = methods.map(m => `<span class="method-badge-sm badge-sm-${m}">${m}</span>`).join('');
+        const pathShort = ep.path.split('?')[0];
+        html += `<li class="tree-item" data-type="endpoint" data-id="${ep.id}" data-name="${ep.func} ${ep.path}" onclick="showEndpoint('${ep.id}')">${badges} ${pathShort}</li>`;
+    });
+    ul.innerHTML = html;
+}
+
+// ============================================================
+// DISPLAY
+// ============================================================
+function hideAll() {
+    document.getElementById('welcomeScreen').classList.add('hidden');
+    document.getElementById('modelFrame').classList.add('hidden');
+    document.getElementById('endpointContent').classList.add('hidden');
+    document.querySelectorAll('.tree-item.active').forEach(el => el.classList.remove('active'));
+}
+
+function showInFrame(src, item) {
+    hideAll();
+    const frame = document.getElementById('modelFrame');
+    frame.classList.remove('hidden');
+    frame.src = src;
+    item?.classList.add('active');
+}
+
+function showModel(name) {
+    showInFrame('NIRWiseRestRef/' + name + '.html',
+        document.querySelector(`.tree-item[data-type="model"][data-name="${name}"]`));
+}
+
+function showGuide(item) {
+    showInFrame(item.dataset.src, item);
+}
+
+function typeLink(typeName) {
+    // strip generic wrappers
+    const clean = typeName.replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+    const inner = clean.replace(/^(IList|IAsyncEnumerable|IEnumerable|ResultSet|Delta)\s*<(.+)>$/,'$2').replace(/\[\]$/,'');
+    if (modelSet.has(inner)) {
+        return `<a class="type-link" href="javascript:void(0)" onclick="showModel('${inner}')">${typeName}</a>`;
+    }
+    return typeName;
+}
+
+function statusClass(code) {
+    if (code >= 200 && code < 300) return 'status-2xx';
+    if (code >= 400 && code < 500) return 'status-4xx';
+    return 'status-5xx';
+}
+
+const statusTexts = {200:'OK',201:'Created',204:'No Content',400:'Bad Request',401:'Unauthorized',404:'Not Found',409:'Conflict',500:'Internal Server Error',503:'Service Unavailable'};
+
+function showEndpoint(id) {
+    hideAll();
+    const ep = endpoints.find(e => e.id === id);
+    if (!ep) return;
+    const div = document.getElementById('endpointContent');
+    div.classList.remove('hidden');
+
+    const methods = ep.method.split('/');
+    const pills = methods.map(m => `<span class="method-pill method-${m}">${m}</span>`).join(' ');
+
+    let paramsHtml = '';
+    if (ep.params.length > 0) {
+        paramsHtml = `<h3 class="section-title">Parameters</h3>
+        <table class="params-table">
+            <thead><tr><th>Name</th><th>Type</th><th>Location</th><th>Required</th><th>Description</th></tr></thead>
+            <tbody>${ep.params.map(p => `<tr>
+                <td><code>${p.name}</code></td>
+                <td>${typeLink(p.type)}</td>
+                <td>${p.location}</td>
+                <td>${p.optional ? 'No' : 'Yes'}</td>
+                <td>${p.desc}</td>
+            </tr>`).join('')}</tbody>
+        </table>`;
+    }
+
+    const responsesHtml = `<h3 class="section-title">Responses</h3>
+    <ul class="responses-list">${ep.responses.map(r => {
+        const typeStr = r.type ? ' &mdash; ' + typeLink(r.type) : '';
+        return `<li><span class="status-code ${statusClass(r.code)}">${r.code}</span> ${statusTexts[r.code] || ''}${typeStr}</li>`;
+    }).join('')}</ul>`;
+
+    div.innerHTML = `<div class="endpoint-detail">
+        <div class="endpoint-header">${pills} <span class="endpoint-path">${ep.path.split('?')[0]}</span></div>
+        <div class="endpoint-func">${ep.func}</div>
+        <div class="endpoint-desc">${ep.desc}</div>
+        ${paramsHtml}
+        ${responsesHtml}
+    </div>`;
+
+    document.querySelector(`.tree-item[data-id="${id}"]`)?.classList.add('active');
+}
+
+// ============================================================
+// SEARCH / FILTER
+// ============================================================
+function filterTree(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.tree-item').forEach(el => {
+        const name = (el.dataset.name || el.textContent).toLowerCase();
+        el.style.display = (!q || name.includes(q)) ? '' : 'none';
+    });
+    document.querySelectorAll('.endpoint-group-title').forEach(el => {
+        const group = el.textContent.toLowerCase();
+        // show group title if query matches group or if any sibling items are visible
+        if (!q) { el.style.display = ''; return; }
+        let next = el.nextElementSibling;
+        let anyVisible = false;
+        while (next && !next.classList.contains('endpoint-group-title')) {
+            if (next.style.display !== 'none') anyVisible = true;
+            next = next.nextElementSibling;
+        }
+        el.style.display = anyVisible || group.includes(q) ? '' : 'none';
+    });
+}
+
+function toggleRoot(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderModelsTree();
+renderEndpointsTree();
+showGuide(document.querySelector('#guidesList .tree-item')); // open General Information on load
+</script>
+</body>
+</html>

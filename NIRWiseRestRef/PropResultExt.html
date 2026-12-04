@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>PropResultExt</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>PropResultExt</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">This model is intended for a rest client that simply wants to display a measurement and its results without composing models.<br/>
+It includes some fields of the <a href="Property.html">Property</a> model, saving the rest client from composing Property and PropResult models.
+<br/><span class="category">Category: Application Models / Measurement Results Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">PropertyName</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The name of the property that this result refers to.</td></tr>
+<tr><td class="field-name">PropertyAlias</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The alias of the property that this result refers to.</td></tr>
+<tr><td class="field-name">PredictionType</td><td class="field-type"><a href="PredictionType.html" target="_self">PredictionType</a></td><td><span class="required-badge">Required</span></td><td>The prediction type of the property that this result refers to.</td></tr>
+<tr><td class="field-name">WavelengthRange</td><td class="field-type"><a href="WavelengthRange.html" target="_self">WavelengthRange</a></td><td><span class="nullable-badge">Nullable</span></td><td>The wavelength range of the property that this result refers to.</td></tr>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the result.</td></tr>
+<tr><td class="field-name">MeasurementKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the measurement that this result belongs to.</td></tr>
+<tr><td class="field-name">PropertyKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the property that this result refers to.</td></tr>
+<tr><td class="field-name">ResultValue</td><td class="field-type">float</td><td><span class="nullable-badge">Nullable</span></td><td>The result of the measurement. Not null if ResultStatus is IsValid.</td></tr>
+<tr><td class="field-name">ReferenceValue</td><td class="field-type">float</td><td><span class="nullable-badge">Nullable</span></td><td>The reference value from user input. Optional.</td></tr>
+<tr><td class="field-name">ResultStatus</td><td class="field-type">byte</td><td><span class="required-badge">Required</span></td><td>The status of this result. Flags enumeration at bit level.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

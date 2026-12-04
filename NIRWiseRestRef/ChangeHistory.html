@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>ChangeHistory</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>ChangeHistory</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents a change notification in the NIRWise system. Used for data synchronisation with cloud or external systems.
+<br/><span class="category">Category: Data Sync with Cloud</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Id</td><td class="field-type">long</td><td><span class="required-badge">Required</span></td><td>The id of the history item.</td></tr>
+<tr><td class="field-name">Timestamp</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The LOCAL timestamp of the history item.</td></tr>
+<tr><td class="field-name">EntityName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The name of the entity that was changed. Possible values:
+    <ul style="margin:6px 0 0 16px; line-height:1.8">
+        <li><code>Application</code></li>
+        <li><code>Property</code></li>
+        <li><code>PropResult</code></li>
+        <li><code>Measurement</code></li>
+        <li><code>Spectrum</code></li>
+        <li><code>Bcv</code></li>
+        <li><code>BcvHistory</code></li>
+        <li><code>HardwareCfg</code></li>
+        <li><code>PRJ</code> — file location: <code>cal-root</code></li>
+        <li><code>CAL</code> — file location: <code>cal-root</code></li>
+        <li><code>RTF</code> — file location: <code>cal-root</code></li>
+        <li><code>MD</code> — file location: <code>cal-root</code></li>
+        <li><code>Local-TSV</code> — file location: <code>cal-local</code></li>
+        <li><code>Data-TSV</code> — file location: <code>cal-data</code></li>
+    </ul>
+</td></tr>
+<tr><td class="field-name">OperationType</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The type of operation that was performed. Possible values:
+    <ul style="margin:6px 0 0 16px; line-height:1.8">
+        <li><code>Reset</code></li>
+        <li><code>Entity-Create</code></li>
+        <li><code>Entity-Update</code></li>
+        <li><code>Entity-Delete</code></li>
+        <li><code>File-Create</code></li>
+        <li><code>File-Update</code></li>
+        <li><code>File-Delete</code></li>
+    </ul>
+</td></tr>
+<tr><td class="field-name">ItemKey</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>For entity changes: the global unique identifier (GUID) of the changed entity. For file changes: the short file name (without path).</td></tr>
+<tr><td class="field-name">Entity</td><td class="field-type">object</td><td><span class="nullable-badge">Nullable</span></td><td>The actual entity object that was changed. The structure depends on the type of the changed object (e.g. <a href="Application.html">Application</a>, <a href="Measurement.html">Measurement</a>, <a href="Property.html">Property</a>, etc.). Not set for <code>Entity-Delete</code>, <code>File-Delete</code>, <code>File-Create</code>, or <code>File-Update</code> — in the latter two cases the client must make a separate download request.</td></tr>
+</tbody></table>
+</body></html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NirWiseFile - NIRWise REST API</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="model-page">
+    <h1>NirWiseFile</h1>
+    <p class="model-description">It represents a NIRWise file.</p>
+    <h2>Fields</h2>
+    <table class="fields-table">
+        <thead>
+            <tr><th>Name</th><th>Type</th><th>Nullable</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>FileInfo</td><td>FileInfo</td><td>No</td><td>The file info object.</td></tr>
+            <tr><td>FileSize</td><td>int</td><td>No</td><td>The size of the file.</td></tr>
+            <tr><td>CreationTimeUtc</td><td>DateTime</td><td>No</td><td>The creation timestamp.</td></tr>
+            <tr><td>LastWriteTimeUtc</td><td>DateTime</td><td>No</td><td>The timestamp of the last content change.</td></tr>
+            <tr><td>FileExtension</td><td>string</td><td>No</td><td>The extension of the file including the dot.</td></tr>
+            <tr><td>FileName</td><td>string</td><td>No</td><td>The name of the file without path.</td></tr>
+            <tr><td>PhysicalPath</td><td>string</td><td>No</td><td>The full file path of the file.</td></tr>
+            <tr><td>NirWiseFileLocation</td><td>string</td><td>No</td><td>NirWise specific location of the file. For possible values, see <a href="NirWiseFileLocation.html">NirWiseFileLocation</a>. Examples: cal-root, cal-data, cal-local, cal-history, data-root, logs-root, logs-restapi, logs-audit, export-root, export-lims, export-data, export-licenserequests, reports-root, reports-systemtest, licenses, etc.</td></tr>
+            <tr><td>Other</td><td>string</td><td>Yes</td><td></td></tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIRWise REST API — Authentication Guide</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; max-width: 960px; margin: 0 auto; padding: 2em; color: #24292e; background: #fff; }
+  h1 { border-bottom: 2px solid #0366d6; padding-bottom: 0.3em; color: #0366d6; }
+  h2 { border-bottom: 1px solid #e1e4e8; padding-bottom: 0.3em; margin-top: 2em; }
+  h3 { margin-top: 1.5em; }
+  h4 { margin-top: 1.2em; color: #555; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #d0d7de; padding: 8px 12px; text-align: left; }
+  th { background: #f0f3f6; font-weight: 600; }
+  tr:nth-child(even) { background: #f9fafb; }
+  pre { background: #f6f8fa; border: 1px solid #e1e4e8; border-radius: 6px; padding: 1em; overflow-x: auto; font-size: 0.9em; }
+  code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 0.9em; }
+  :not(pre)>code { background: #eff1f3; padding: 0.2em 0.4em; border-radius: 3px; }
+  .diagram { background: #1e1e2e; color: #cdd6f4; border-radius: 6px; padding: 1em 1.5em; font-size: 0.85em; line-height: 1.4; }
+  .note { background: #ddf4ff; border-left: 4px solid #0366d6; padding: 0.8em 1em; margin: 1em 0; border-radius: 0 6px 6px 0; }
+  .warn { background: #fff8c5; border-left: 4px solid #d29922; padding: 0.8em 1em; margin: 1em 0; border-radius: 0 6px 6px 0; }
+  strong { color: #1a1a1a; }
+  .lang-label { display: inline-block; background: #0366d6; color: #fff; padding: 2px 8px; border-radius: 4px 4px 0 0; font-size: 0.8em; margin-bottom: -1px; position: relative; top: 1px; }
+</style>
+</head>
+<body>
+
+<h1>NIRWise REST API — Authentication Guide</h1>
+
+<h2>Overview</h2>
+<p>
+The NIRWise REST API uses <strong>HMAC-SHA256 challenge-response</strong> authentication.
+The server operator sets a shared password (displayed in the desktop application, similar to TeamViewer).
+The REST client operator enters this password into the client application.
+The password <strong>never travels over the wire</strong> — only a cryptographic proof is transmitted.
+</p>
+
+<h2>When Is Authentication Required?</h2>
+<table>
+  <tr><th>Condition</th><th>Authentication</th></tr>
+  <tr><td>No password configured on server</td><td><strong>Not required</strong> — all requests are allowed</td></tr>
+  <tr><td>Local/loopback request (same machine)</td><td><strong>Skipped by default</strong> (configurable)</td></tr>
+  <tr><td>Remote request with password configured</td><td><strong>Required</strong></td></tr>
+</table>
+
+<h2>Authentication Flow</h2>
+<pre class="diagram">
+Client                                              Server
+  │                                                    │
+  ├── POST /api/v1.0/auth/challenge ────────────────────►│
+  │   Body: { clientUtcTimestamp: "2025-01-15T10:00:00Z" }
+  │                                                    │
+  │◄── 200 OK ────────────────────────────────────────┤
+  │   { nonce: "abc123...", serverKey: "guid",         │
+  │     serverUtcTimestamp: "..." }                     │
+  │                                                    │
+  │   [Client computes HMAC proof locally]             │
+  │   proof = Base64(HMAC-SHA256(                      │
+  │       key   = UTF8(password),                      │
+  │       data  = UTF8(nonce)                          │
+  │   ))                                               │
+  │                                                    │
+  ├── POST /api/v1.0/auth/login ────────────────────────►│
+  │   Body: { nonce: "abc123...", proof: "xyz789..." }  │
+  │                                                    │
+  │◄── 200 OK ────────────────────────────────────────┤
+  │   { token: "TOKEN",                                │
+  │     expiresAt: "2025-01-15T10:30:00Z",             │
+  │     serverKey: "guid" }                            │
+  │                                                    │
+  │   [Client stores token + expiresAt + serverKey]    │
+  │                                                    │
+  ├── GET /api/v1.0/meas ───────────────────────────────►│
+  │   Header: Authorization: Bearer TOKEN              │
+  │                                                    │
+  │◄── 200 OK ────────────────────────────────────────┤
+  │   Header: X-Auth-Token-Expires: ...T10:31:00Z      │
+  │   Header: X-Server-Key: guid                       │
+  │   [Client updates stored expiresAt]                │
+  │                                                    │
+</pre>
+
+<h2>Step-by-Step Details</h2>
+
+<h3>Step 1: Challenge</h3>
+
+<p><strong>Request:</strong></p>
+<pre><code>POST /api/v1.0/auth/challenge
+Content-Type: application/json
+
+{
+    "clientUtcTimestamp": "2025-01-15T10:00:00.000Z"
+}</code></pre>
+
+<p><strong>Success Response (200):</strong></p>
+<pre><code>{
+    "success": true,
+    "nonce": "aGVsbG8gd29ybGQgdGhpcyBpcyBhIHRlc3Q=",
+    "serverKey": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "serverUtcTimestamp": "2025-01-15T10:00:01.000Z"
+}</code></pre>
+
+<p><strong>Clock Drift Error (400):</strong></p>
+<pre><code>{
+    "success": false,
+    "serverKey": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "serverUtcTimestamp": "2025-01-15T10:00:01.000Z",
+    "error": "Clock drift too large (15.3s). Max allowed: 10s. Synchronize your system clock."
+}</code></pre>
+
+<p class="note">The nonce is <strong>single-use</strong> and expires in <strong>60 seconds</strong>.
+This means the client must compute the HMAC proof and call <code>POST /api/v1.0/auth/login</code> within 60 seconds
+of receiving the challenge response. After 60 seconds, the nonce is no longer valid and the client must
+request a new challenge.</p>
+
+<h3>Step 2: Compute HMAC Proof</h3>
+
+<p>The proof algorithm is standardized:</p>
+<pre><code>proof = Base64(HMAC-SHA256(key = UTF8(password), data = UTF8(nonce)))</code></pre>
+
+<p><span class="lang-label">.NET (C#)</span></p>
+<pre><code>// Using the shared helper (recommended for .NET clients):
+string proof = AuthCrypto.ComputeProof(password, nonce);
+
+// Or manually:
+byte[] key = Encoding.UTF8.GetBytes(password);
+byte[] data = Encoding.UTF8.GetBytes(nonce);
+string proof = Convert.ToBase64String(HMACSHA256.HashData(key, data));</code></pre>
+
+<p><span class="lang-label">JavaScript (Browser)</span></p>
+<pre><code>async function computeProof(password, nonce) {
+    const encoder = new TextEncoder(); // UTF-8
+    const key = await crypto.subtle.importKey(
+        'raw',
+        encoder.encode(password),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+    );
+    const signature = await crypto.subtle.sign(
+        'HMAC',
+        key,
+        encoder.encode(nonce)
+    );
+    return btoa(String.fromCharCode(...new Uint8Array(signature)));
+}</code></pre>
+
+<p><span class="lang-label">PowerShell</span></p>
+<pre><code>function Get-HmacProof {
+    param([string]$Password, [string]$Nonce)
+    $hmac = New-Object System.Security.Cryptography.HMACSHA256
+    $hmac.Key = [System.Text.Encoding]::UTF8.GetBytes($Password)
+    $hash = $hmac.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Nonce))
+    [Convert]::ToBase64String($hash)
+}</code></pre>
+
+<h3>Step 3: Login</h3>
+
+<p><strong>Request:</strong></p>
+<pre><code>POST /api/v1.0/auth/login
+Content-Type: application/json
+
+{
+    "nonce": "aGVsbG8gd29ybGQgdGhpcyBpcyBhIHRlc3Q=",
+    "proof": "computed-hmac-base64"
+}</code></pre>
+
+<p><strong>Success Response (200):</strong></p>
+<pre><code>{
+    "success": true,
+    "token": "bearer-token-base64",
+    "expiresAt": "2025-01-15T10:30:00.000Z",
+    "serverKey": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "message": "Include the token in the Authorization header as: Bearer &lt;token&gt;"
+}</code></pre>
+
+<p><strong>Failure Response (401):</strong></p>
+<pre><code>{
+    "success": false,
+    "serverKey": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "error": "Invalid credentials."
+}</code></pre>
+
+<h3>Step 4: Use the Token</h3>
+
+<p>Add the <code>Authorization</code> header to every subsequent request:</p>
+<pre><code>GET /api/v1.0/meas
+Authorization: Bearer bearer-token-base64</code></pre>
+
+<p>The server responds with updated expiration in response headers:</p>
+<pre><code>X-Auth-Token-Expires: 2025-01-15T10:31:00.0000000+00:00
+X-Server-Key: a1b2c3d4-e5f6-7890-abcd-ef1234567890</code></pre>
+
+<p class="note"><strong>The token value never changes.</strong> Only the expiration timestamp slides forward.</p>
+
+<h3>Step 5: Logout (Optional)</h3>
+<pre><code>POST /api/v1.0/auth/logout
+Authorization: Bearer bearer-token-base64</code></pre>
+
+<h2>Token Expiration (Sliding Window)</h2>
+<ul>
+  <li>The token has a configurable lifetime (default: 30 minutes).</li>
+  <li>Each <strong>valid request</strong> resets the expiration to <code>now + lifetime</code>.</li>
+  <li>The updated expiry is returned in the <code>X-Auth-Token-Expires</code> response header.</li>
+  <li>If no requests are made within the lifetime window, the token expires.</li>
+  <li>An expired token results in a <code>401 Unauthorized</code> response.</li>
+  <li>The client must then re-authenticate (challenge → login).</li>
+</ul>
+
+<h2>Client-Side Implementation Guide (Pseudo-Code)</h2>
+
+<h3>AuthSession — Per-Server Token Cache</h3>
+<pre><code>class AuthSession:
+    ServerKey:  Guid
+    Token:      string
+    ExpiresAt:  DateTimeOffset
+    BaseUrl:    string
+    Password:   string
+
+class AuthSessionManager:
+    Sessions: Dictionary&lt;Guid, AuthSession&gt;     // keyed by ServerKey</code></pre>
+<p>A client connecting to multiple NIRWise servers maintains one <code>AuthSession</code> per <code>ServerKey</code>.
+Multiple <code>HttpClient</code> instances targeting the same server share the same <code>AuthSession</code>.</p>
+
+<h3>Before Each Request — Token Check</h3>
+<pre><code>function EnsureAuthenticated(session, safetyMargin = 60 seconds):
+    if session.Token is null OR session.ExpiresAt &lt; UtcNow + safetyMargin:
+        Authenticate(session)
+
+function Authenticate(session):
+    // Step 1: Challenge
+    challengeResponse = POST {session.BaseUrl}/api/v1.0/auth/challenge
+        body: { clientUtcTimestamp: UtcNow }
+
+    if challengeResponse.Success is false:
+        throw AuthenticationError(challengeResponse.Error)
+
+    if challengeResponse.Nonce is empty:
+        // Server says auth not required
+        session.Token = null
+        session.ExpiresAt = DateTimeOffset.MaxValue
+        session.ServerKey = challengeResponse.ServerKey
+        return
+
+    // Step 2: Compute proof
+    proof = HMAC-SHA256(key=password, data=nonce) → Base64
+
+    // Step 3: Login
+    loginResponse = POST {session.BaseUrl}/api/v1.0/auth/login
+        body: { nonce: challengeResponse.Nonce, proof: proof }
+
+    if loginResponse.Success is false:
+        throw AuthenticationError(loginResponse.Error)
+
+    session.Token = loginResponse.Token
+    session.ExpiresAt = loginResponse.ExpiresAt
+    session.ServerKey = loginResponse.ServerKey</code></pre>
+
+<h3>After Each Response — Update Expiration</h3>
+<pre><code>function AfterResponse(session, httpResponse):
+    expiresHeader = httpResponse.Headers["X-Auth-Token-Expires"]
+    if expiresHeader is not null:
+        session.ExpiresAt = Parse(expiresHeader)
+
+    // If 401, re-authenticate automatically
+    if httpResponse.StatusCode == 401:
+        Authenticate(session)
+        Retry the original request</code></pre>
+
+<h3>Complete Request Flow</h3>
+<pre><code>function MakeAuthenticatedRequest(session, method, url, body):
+    EnsureAuthenticated(session)
+
+    response = HTTP(method, url, body,
+        headers: { "Authorization": "Bearer " + session.Token })
+
+    if response.StatusCode == 401:
+        // Token expired or password changed — re-authenticate and retry once
+        Authenticate(session)
+        response = HTTP(method, url, body,
+            headers: { "Authorization": "Bearer " + session.Token })
+
+    AfterResponse(session, response)
+    return response</code></pre>
+
+<h2>IP Binding</h2>
+<ul>
+  <li>Tokens are bound to the client IP address at login time.</li>
+  <li>If a request arrives from a different IP, the token is rejected (401).</li>
+  <li>For LAN/VPN clients, the bound IP is the client's network IP.</li>
+  <li>For ngrok clients, the bound IP is the public IP from <code>X-Forwarded-For</code>.</li>
+  <li>If the client's IP changes (e.g., mobile handoff), re-authentication is required.</li>
+</ul>
+
+<h2>Password Changes</h2>
+<ul>
+  <li>When the server operator changes the password, all existing tokens are invalidated immediately.</li>
+  <li>Clients will receive <code>401 Unauthorized</code> on their next request.</li>
+  <li>Clients must re-authenticate with the new password.</li>
+</ul>
+
+<h2>Endpoints That Do Not Require Authentication</h2>
+<table>
+  <tr><th>Endpoint</th><th>Reason</th></tr>
+  <tr><td><code>POST /api/v1.0/auth/challenge</code></td><td>Login flow</td></tr>
+  <tr><td><code>POST /api/v1.0/auth/login</code></td><td>Login flow</td></tr>
+  <tr><td><code>/error</code></td><td>Error handler</td></tr>
+  <tr><td><code>/ws</code></td><td>WebSocket (binary protocol)</td></tr>
+  <tr><td><code>/swagger/*</code></td><td>API documentation</td></tr>
+  <tr><td>Static files (<code>*.html</code>, <code>*.md</code>, etc.)</td><td>Documentation files</td></tr>
+</table>
+
+<hr>
+<p style="color:#888; font-size:0.85em; margin-top:2em;">NIRWise REST API Authentication Guide — Generated from NIRWise-Authentication.md</p>
+
+</body>
+</html>

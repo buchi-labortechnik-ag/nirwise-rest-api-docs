@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>AuthChallengeResponse</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>AuthChallengeResponse</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">Response body from POST /api/v1.0/auth/challenge.
+<br/><span class="category">Category: Authentication, Security</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>True if the challenge was accepted. False if clock drift is too large.</td></tr>
+<tr><td class="field-name">Nonce</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>A single-use cryptographic nonce valid for 60 seconds. Use this to compute the HMAC proof for the login step. Empty when authentication is not required or when the challenge failed.</td></tr>
+<tr><td class="field-name">ServerKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>Stable unique identifier for this server (derived from the machine's Windows MachineGuid). Use to cache tokens per server.</td></tr>
+<tr><td class="field-name">ServerUtcTimestamp</td><td class="field-type">DateTimeOffset</td><td><span class="required-badge">Required</span></td><td>The server's current UTC timestamp. Useful for the client to diagnose clock drift errors.</td></tr>
+<tr><td class="field-name">Message</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional informational message (e.g., "Authentication is not required").</td></tr>
+<tr><td class="field-name">Error</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Error description when Success is false (e.g., clock drift exceeded).</td></tr>
+</tbody></table>
+</body></html>

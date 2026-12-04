@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>AppLog</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>AppLog</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents a log item of the NIRWise application.
+<br/><span class="category">Category: Logging and Diagnostics</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The key of the log item.</td></tr>
+<tr><td class="field-name">CreatedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp of the log item.</td></tr>
+<tr><td class="field-name">LogCode</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The code of the log item. Every code has a specific message associated with it.</td></tr>
+<tr><td class="field-name">Arguments</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The arguments of the log item. Multiple arguments separated by semicolon. Placeholders in format {0}, {1}, etc.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

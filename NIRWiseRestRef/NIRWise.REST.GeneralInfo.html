@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIRWise REST API &mdash; General Information</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body.model-page {
+            padding: 32px 40px;
+            max-width: 960px;
+        }
+        .guide-section {
+            margin-bottom: 40px;
+        }
+        .guide-section h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 6px;
+            margin-bottom: 16px;
+        }
+        .guide-section h3 {
+            font-size: 0.97rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 18px 0 8px;
+        }
+        .guide-section p {
+            font-size: 0.92rem;
+            color: var(--text);
+            line-height: 1.7;
+            margin-bottom: 10px;
+        }
+        .guide-section ul, .guide-section ol {
+            font-size: 0.92rem;
+            color: var(--text);
+            line-height: 1.8;
+            padding-left: 22px;
+            margin-bottom: 10px;
+        }
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin: 12px 0 18px;
+        }
+        .info-table thead th {
+            background: var(--bg-alt);
+            text-align: left;
+            padding: 9px 14px;
+            border-bottom: 2px solid var(--border);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+        .info-table tbody td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        .info-table tbody tr:hover { background: #f8f9ff; }
+        .info-table code {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.84rem;
+            color: var(--primary-dark);
+            background: var(--primary-light);
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+        pre.code-block {
+            background: #f4f6f8;
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+            padding: 14px 18px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.84rem;
+            color: var(--text);
+            overflow-x: auto;
+            margin: 12px 0 18px;
+            line-height: 1.6;
+        }
+        .step-list {
+            counter-reset: steps;
+            list-style: none;
+            padding: 0;
+        }
+        .step-list li {
+            counter-increment: steps;
+            display: flex;
+            gap: 14px;
+            margin-bottom: 14px;
+            align-items: flex-start;
+        }
+        .step-list li::before {
+            content: counter(steps);
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .step-list li .step-body {
+            font-size: 0.92rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        .badge-note {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #d1e7dd;
+            color: #0f5132;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .badge-warn {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 3px;
+            background: #fff3cd;
+            color: #856404;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .formula-box {
+            background: #edf1f5;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px 18px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.88rem;
+            color: var(--primary-dark);
+            margin: 12px 0 18px;
+        }
+        .callout {
+            background: #f0f4f8;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 14px 0;
+            color: var(--text);
+        }
+        .callout.warn {
+            background: #fff8e1;
+            border-left-color: #f0a500;
+        }
+    </style>
+</head>
+<body class="model-page">
+
+<h1>NIRWise REST API &mdash; General Information</h1>
+<span class="model-kind class-kind">Guide</span>
+<div class="model-description">
+    Overview of transport, protocol, and security features of the NIRWise REST API service.
+</div>
+
+<!-- ============================================================ -->
+<!-- TRANSPORT: HTTP & HTTPS                                       -->
+<!-- ============================================================ -->
+<div class="guide-section">
+    <h2>Transport &mdash; HTTP &amp; HTTPS</h2>
+
+    <p>
+        The NIRWise REST service supports both <strong>plain HTTP</strong> and <strong>TLS-encrypted HTTPS</strong>.
+        The active endpoints are determined by the server-side Kestrel configuration defined in <code>appsettings.json</code>.
+    </p>
+
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>Protocol</th>
+                <th>Default Port</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>HTTP</strong></td>
+                <td><code>46733</code></td>
+                <td>Plain-text. Suitable for trusted local networks or development.</td>
+            </tr>
+            <tr>
+                <td><strong>HTTPS</strong></td>
+                <td><code>46734</code></td>
+                <td>TLS encrypted. Requires a valid certificate configured on the server.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Configuration</h3>
+    <p>
+        Kestrel endpoints are configured in <code>appsettings.json</code> under the <code>Kestrel:Endpoints</code> section.
+        The default protocol is <code>Http1AndHttp2</code>.
+        The HTTPS endpoint references a certificate from the local certificate store (by subject name or thumbprint).
+        By default, only the HTTP endpoint is active; uncomment the HTTPS section to enable TLS.
+    </p>
+    <pre class="code-block">"Kestrel": {
+  "EndpointDefaults": {
+    "Protocols": "Http1AndHttp2"
+  },
+  "Endpoints": {
+    "Http": {
+      "Url": "http://0.0.0.0:46733"
+    },
+    "Https": {
+      "Url": "https://0.0.0.0:46734",
+      "Protocols": "Http1AndHttp2",
+      "Certificate": {
+        "Source": "Store",
+        "Location": "CurrentUser",
+        "Store": "My",
+        "AllowInvalid": true,
+        "Subject": "buchi-proximate"
+      },
+      "ClientCertificateMode": "AllowCertificate"
+    }
+  }
+}</pre>
+
+    <div class="callout warn">
+        When connecting to an HTTPS endpoint that uses a <strong>self-signed certificate</strong>, the REST client
+        must either add the certificate to its trusted root store or suppress certificate validation (development only).
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- PROTOCOL: HTTP/1.1 & HTTP/2                                  -->
+<!-- ============================================================ -->
+<div class="guide-section">
+    <h2>Protocol &mdash; HTTP/1.1 &amp; HTTP/2</h2>
+
+    <p>
+        The NIRWise REST service supports both <strong>HTTP/1.1</strong> and <strong>HTTP/2</strong>.
+        The protocol version is negotiated automatically between the client and the server.
+    </p>
+
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>Version</th>
+                <th>Transport</th>
+                <th>Negotiation</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>HTTP/1.1</strong></td>
+                <td>HTTP or HTTPS</td>
+                <td>Default fallback</td>
+                <td>Universally supported. Used automatically when HTTP/2 is not available.</td>
+            </tr>
+            <tr>
+                <td><strong>HTTP/2</strong></td>
+                <td>HTTPS (h2) or HTTP cleartext (h2c)</td>
+                <td>ALPN (TLS) or upgrade header</td>
+                <td>Multiplexed requests, header compression. Recommended for streaming endpoints.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Streaming Endpoints</h3>
+    <p>
+        Endpoints such as <code>odata/v1.0/MeasExtStream</code>, <code>odata/v1.0/MeasStream</code>,
+        and <code>odata/v1.0/PropResultExtStream</code> use <strong>async streaming</strong>
+        (<code>IAsyncEnumerable</code> / <code>IEnumerable</code>) to return results incrementally.
+        HTTP/2 is particularly beneficial for these endpoints as it allows the connection to remain
+        open and receive data as it is produced, without buffering the full result set in memory.
+    </p>
+
+    <h3>Client Configuration (.NET)</h3>
+    <pre class="code-block">var handler = new HttpClientHandler();
+// For self-signed certificates (development only):
+// handler.ServerCertificateCustomValidationCallback = (_, _, _, _) =&gt; true;
+
+var client = new HttpClient(handler)
+{
+    BaseAddress = new Uri("https://&lt;nirwise-host&gt;:46734/"),
+    DefaultRequestVersion = HttpVersion.Version20,
+    DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower  // falls back to 1.1
+};</pre>
+</div>
+
+<!-- ============================================================ -->
+<!-- AUTHENTICATION                                                -->
+<!-- ============================================================ -->
+<div class="guide-section">
+    <h2>Authentication &mdash; HMAC-SHA256 Challenge / Response</h2>
+
+    <p>
+        When password protection is enabled on the server, every REST client must authenticate before
+        calling protected endpoints. Authentication uses a <strong>two-step challenge / response</strong>
+        scheme based on <strong>HMAC-SHA256</strong>. On success the server issues a <strong>bearer token</strong>
+        that must be included in subsequent requests.
+    </p>
+
+    <div class="callout">
+        If <strong>no password</strong> is configured on the server, authentication is not required and
+        all API endpoints are accessible without a token.
+    </div>
+
+    <h3>Authentication Flow</h3>
+    <ol class="step-list">
+        <li>
+            <div class="step-body">
+                <strong>Request a challenge nonce</strong><br>
+                <code>POST api/v1.0/auth/challenge</code><br>
+                Send the client's current UTC timestamp in the request body (<code>AuthChallengeRequest</code>).
+                The server validates that the clock drift is within &plusmn;10 seconds. On success it returns a
+                <strong>single-use nonce</strong> valid for 60 seconds and the server's unique <code>ServerKey</code>
+                (<code>AuthChallengeResponse</code>).
+            </div>
+        </li>
+        <li>
+            <div class="step-body">
+                <strong>Compute the HMAC-SHA256 proof</strong><br>
+                Using the nonce received in step 1, compute the proof locally:
+                <div class="formula-box">proof = Base64( HMAC&#8209;SHA256( key = UTF8(password), data = UTF8(nonce) ) )</div>
+            </div>
+        </li>
+        <li>
+            <div class="step-body">
+                <strong>Authenticate and obtain a bearer token</strong><br>
+                <code>POST api/v1.0/auth/login</code><br>
+                Send the <code>nonce</code> and the computed <code>proof</code> in the request body (<code>AuthLoginRequest</code>).
+                On success the server returns an <code>AuthLoginResponse</code> containing the <strong>bearer token</strong>.
+            </div>
+        </li>
+        <li>
+            <div class="step-body">
+                <strong>Include the token in subsequent requests</strong><br>
+                Add the <code>Authorization</code> HTTP header to every protected API call:
+                <pre class="code-block">Authorization: Bearer &lt;token&gt;</pre>
+                The token has <strong>sliding expiration</strong> and is bound to the client's IP address.
+                Each successful authenticated request resets the expiration timer.
+            </div>
+        </li>
+        <li>
+            <div class="step-body">
+                <strong>Logout (optional)</strong><br>
+                <code>POST api/v1.0/auth/logout</code><br>
+                Invalidates the current bearer token immediately. The client must re-authenticate to obtain a new token.
+            </div>
+        </li>
+    </ol>
+
+    <h3>Request / Response Models</h3>
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>Step</th>
+                <th>Endpoint</th>
+                <th>Request Model</th>
+                <th>Response Model</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1 &mdash; Challenge</td>
+                <td><code>POST api/v1.0/auth/challenge</code></td>
+                <td><code>AuthChallengeRequest</code></td>
+                <td><code>AuthChallengeResponse</code></td>
+            </tr>
+            <tr>
+                <td>2 &mdash; Login</td>
+                <td><code>POST api/v1.0/auth/login</code></td>
+                <td><code>AuthLoginRequest</code></td>
+                <td><code>AuthLoginResponse</code></td>
+            </tr>
+            <tr>
+                <td>3 &mdash; Logout</td>
+                <td><code>POST api/v1.0/auth/logout</code></td>
+                <td>&mdash;</td>
+                <td><code>200 OK</code></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Example (.NET)</h3>
+    <pre class="code-block">// Step 1 &mdash; Challenge
+var challengeResp = await client.PostAsJsonAsync("api/v1.0/auth/challenge",
+    new { TimestampUtc = DateTime.UtcNow });
+var challenge = await challengeResp.Content.ReadFromJsonAsync&lt;AuthChallengeResponse&gt;();
+
+// Step 2 &mdash; Compute HMAC-SHA256 proof
+using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(password));
+var proof = Convert.ToBase64String(
+    hmac.ComputeHash(Encoding.UTF8.GetBytes(challenge!.Nonce)));
+
+// Step 3 &mdash; Login
+var loginResp = await client.PostAsJsonAsync("api/v1.0/auth/login",
+    new { Nonce = challenge.Nonce, Proof = proof });
+var login = await loginResp.Content.ReadFromJsonAsync&lt;AuthLoginResponse&gt;();
+
+// Step 4 &mdash; Use the token
+client.DefaultRequestHeaders.Authorization =
+    new AuthenticationHeaderValue("Bearer", login!.Token);</pre>
+
+    <h3>Token Behaviour</h3>
+    <ul>
+        <li>The token has <strong>sliding expiration</strong> &mdash; each authenticated request extends the token's lifetime.</li>
+        <li>The token is <strong>bound to the client IP address</strong>. Requests from a different IP are rejected even if the token is valid.</li>
+        <li>A nonce is <strong>single-use</strong> and expires after 60 seconds; request a new challenge for each login attempt.</li>
+        <li>If the server clock and client clock differ by more than <strong>&plusmn;10 seconds</strong>, the challenge request returns <code>400 Bad Request</code>.</li>
+    </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- OPERATION SYNCHRONIZATION / BUSY RESPONSE                    -->
+<!-- ============================================================ -->
+<div class="guide-section">
+    <h2>Operation Synchronization &amp; 503 Busy Response</h2>
+
+    <p>
+        The NIRWise system runs on hardware with limited CPU and RAM resources. During certain critical
+        operations (parallel measurements, calibration) NIRWise acquires an exclusive lock to ensure
+        adequate system resources are available.
+    </p>
+
+    <h3>Behaviour</h3>
+    <ul>
+        <li>While NIRWise holds the lock, incoming REST requests <strong>wait up to 1&thinsp;500 ms</strong> for the lock to be released.</li>
+        <li>If the lock is not released within that window, the service returns <strong>HTTP 503 Service Unavailable</strong> together with a <code>BusyResponse</code> body indicating how long the client should wait before retrying.</li>
+        <li>NIRWise itself waits <strong>indefinitely</strong> for any in-progress REST request to complete before acquiring the lock.</li>
+        <li>Synchronization can be <strong>disabled</strong> by setting the environment variable <code>NIRWise.RestApi.SyncAccess</code> to <code>false</code>.</li>
+    </ul>
+
+    <h3>Client Retry Strategy</h3>
+    <p>
+        When the client receives a <code>503</code> response, it should inspect the <code>BusyResponse</code>
+        body for the recommended retry delay and back off accordingly before retrying.
+    </p>
+    <pre class="code-block">// Pseudocode &mdash; retry on 503 BusyResponse
+var response = await client.GetAsync("api/v1.0/proximate-state");
+if ((int)response.StatusCode == 503)
+{
+    var busy = await response.Content.ReadFromJsonAsync&lt;BusyResponse&gt;();
+    await Task.Delay(busy.TimeToWaitMs);
+    // retry the request&hellip;
+}</pre>
+
+    <h3>Environment Variables</h3>
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>Variable</th>
+                <th>Default</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>NIRWise.RestApi.SyncAccess</code></td>
+                <td><code>true</code></td>
+                <td>Set to <code>false</code> to disable operation synchronization entirely.</td>
+            </tr>
+            <tr>
+                <td><code>NirWise.RestClient.LockAcquisition.WillingTimeToWaitMs</code></td>
+                <td><code>1500</code></td>
+                <td>Maximum milliseconds a REST client waits to acquire the lock (valid range: 100&ndash;5000).</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- BASE URLS                                                     -->
+<!-- ============================================================ -->
+<div class="guide-section">
+    <h2>Base URLs</h2>
+    <table class="info-table">
+        <thead>
+            <tr>
+                <th>Scope</th>
+                <th>URL Pattern</th>
+                <th>Example</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>REST API</td>
+                <td><code>http(s)://&lt;host&gt;:&lt;port&gt;/api/v1.0/</code></td>
+                <td><code>http://192.168.1.10:46733/api/v1.0/proximate-state</code></td>
+            </tr>
+            <tr>
+                <td>OData API</td>
+                <td><code>http(s)://&lt;host&gt;:&lt;port&gt;/odata/v1.0/</code></td>
+                <td><code>http://192.168.1.10:46733/odata/v1.0/MeasExtList</code></td>
+            </tr>
+            <tr>
+                <td>API Version</td>
+                <td><code>http(s)://&lt;host&gt;:&lt;port&gt;/api/api-version</code></td>
+                <td><code>http://192.168.1.10:46733/api/api-version</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>AuthLoginRequest</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>AuthLoginRequest</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">Request body for POST /api/v1.0/auth/login.
+<br/><span class="category">Category: Authentication, Security</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Nonce</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The nonce received from the challenge endpoint.</td></tr>
+<tr><td class="field-name">Proof</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The HMAC proof computed as: Base64(HMAC-SHA256(key=UTF8(password), data=UTF8(nonce)))</td></tr>
+</tbody></table>
+</body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApiVersionInfo - NIRWise REST API</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="model-page">
+    <h1>ApiVersionInfo</h1>
+<p class="model-description">Contains information about the version of the NIRWise REST API. </p>
+
+<table class="fields-table">
+    <thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead>
+    <tbody>
+    <tr><td class="field-name">NIRWiseVersion</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The version of NIRWise</td></tr>
+    <tr><td class="field-name">ComputerName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The name of NIRWise computer.</td></tr>
+    <tr><td class="field-name">ComputerKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The unique key of the NIRWise computer</td></tr>
+    <tr><td class="field-name">PublicKeyAsXml</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>Public encryption Key in XML format the rest-client can use to send encrypted data to server. The REST-client should encrypt the data with a padding of type OaepSHA256 and to send the encrypted data to server as base64.</td></tr>
+    <tr><td class="field-name">WindowsVersion</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The version of Windows on NIRWise machine</td></tr>
+    <tr><td class="field-name">CurrentVersion</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The version of REST API.</td></tr>
+    <tr><td class="field-name">SupportedVersions</td><td class="field-type">string[]</td><td><span class="required-badge">Required</span></td><td>An array of older REST API versions the current version support.</td></tr>
+    <tr><td class="field-name">BinarySerializationVersion</td><td class="field-type">byte</td><td><span class="required-badge">Required</span></td><td>The version of binary serialization.</td></tr>
+    <tr><td class="field-name">SupportedBinarySerializationVersions</td><td class="field-type">byte[]</td><td><span class="required-badge">Required</span></td><td>An array of older binary serialization version the current version support.</td></tr>
+    </tbody>
+</table>
+
+</body>
+</html>

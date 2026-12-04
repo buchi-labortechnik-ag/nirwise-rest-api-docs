@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Measurement</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>Measurement</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents a measurement collected by the instrument.<br/>
+A Measurement is connected directly to: <a href="Application.html">Application</a> (1 app to many measurements), <a href="HardwareCfg.html">HardwareCfg</a> (1-to-1), <a href="Bcv.html">Bcv</a> (many measurements to 1 BCV), <a href="Spectrum.html">Spectrum</a> (1-to-1), <a href="PropResult.html">PropResult</a> (1 measurement to many results).
+<br/><span class="category">Category: Measurement Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The global unique identifier of the measurement.</td></tr>
+<tr><td class="field-name">ApplicationKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the application that created the measurement. 1-to-many relationship.</td></tr>
+<tr><td class="field-name">HardwareConfigurationKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the Instrument that was used to collect this measurement. See <a href="HardwareCfg.html">HardwareCfg</a>.</td></tr>
+<tr><td class="field-name">BcvKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the BCV used to correct the spectrum. See <a href="Bcv.html">Bcv</a>. Many-to-1 relationship.</td></tr>
+<tr><td class="field-name">CreatedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp the measurement was collected.</td></tr>
+<tr><td class="field-name">ChangedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp of the last change of the measurement.</td></tr>
+<tr><td class="field-name">SampleId</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The sampleid of the measurement. From user input. Never empty. Unique within the scope of the application.</td></tr>
+<tr><td class="field-name">Order</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The Order of the measurement. From user input. Optional.</td></tr>
+<tr><td class="field-name">Note</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The Note of the measurement. From user input. Optional.</td></tr>
+<tr><td class="field-name">Barcode</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The Barcode of the measurement. From user input. Optional.</td></tr>
+<tr><td class="field-name">UsedForCalibration</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>A flag that indicates whether the user intends to use this measurement for calibration or not.</td></tr>
+<tr><td class="field-name">Scans</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The number of scans that were collected for this measurement. The spectrum is the average of these scans.</td></tr>
+<tr><td class="field-name">SystemHumidity</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>The humidity of the environment when the measurement was collected.</td></tr>
+<tr><td class="field-name">SystemTemperature</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>The temperature of the environment when the measurement was collected.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+<tr><td class="field-name">HasReferenceValues</td><td class="field-type">bool</td><td><span class="nullable-badge">Nullable</span></td><td>True if this measurement has at least one reference value in its Results. This field is computed from the associated results. If null, it's not known whether this measurement has reference values.</td></tr>
+</tbody></table>
+</body></html>

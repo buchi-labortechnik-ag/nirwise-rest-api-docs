@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>MeasExt</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>MeasExt</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It has the same structure as <a href="Measurement.html">Measurement</a> with additional fields: Results, Spectrum, AppName, AppAlias, IsAppDeleted.<br/>
+It can contain the results of the measurement and the absorbance of the spectrum.
+<br/><span class="category">Category: Measurement Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">AppName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">AppAlias</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+<tr><td class="field-name">IsAppDeleted</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">Results</td><td class="field-type">IList&lt;<a href="PropResultExt.html" target="_self">PropResultExt</a>&gt;</td><td><span class="nullable-badge">Nullable</span></td><td>The list of results that belong to the measurement. Usually one result per property. Null if not requested by the client. Empty means no results.</td></tr>
+<tr><td class="field-name">Spectrum</td><td class="field-type"><a href="Spectrum.html" target="_self">Spectrum</a></td><td><span class="nullable-badge">Nullable</span></td><td>The absorbance of the measurement.</td></tr>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The global unique identifier of the measurement.</td></tr>
+<tr><td class="field-name">ApplicationKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the application that created the measurement.</td></tr>
+<tr><td class="field-name">HardwareConfigurationKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the Instrument. See <a href="HardwareCfg.html">HardwareCfg</a>.</td></tr>
+<tr><td class="field-name">BcvKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the BCV. See <a href="Bcv.html">Bcv</a>.</td></tr>
+<tr><td class="field-name">CreatedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp the measurement was collected.</td></tr>
+<tr><td class="field-name">ChangedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp of the last change.</td></tr>
+<tr><td class="field-name">SampleId</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The sampleid. Never empty. Unique within the application.</td></tr>
+<tr><td class="field-name">Order</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional. From user input.</td></tr>
+<tr><td class="field-name">Note</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional. From user input.</td></tr>
+<tr><td class="field-name">Barcode</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional. From user input.</td></tr>
+<tr><td class="field-name">UsedForCalibration</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>Whether the user intends to use this measurement for calibration.</td></tr>
+<tr><td class="field-name">Scans</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The number of scans collected.</td></tr>
+<tr><td class="field-name">SystemHumidity</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>The humidity when the measurement was collected.</td></tr>
+<tr><td class="field-name">SystemTemperature</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>The temperature when the measurement was collected.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+<tr><td class="field-name">HasReferenceValues</td><td class="field-type">bool</td><td><span class="nullable-badge">Nullable</span></td><td>True if this measurement has at least one reference value. If null, it's not known.</td></tr>
+</tbody></table>
+</body></html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>PropResult</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>PropResult</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents the result of a measurement that corresponds to a specific property.<br/>
+There is 1-to-many relationship between a measurement and property-results; every result points to a property.<br/>
+There may be properties in the application that don't have results (e.g., property created after measurement collected).
+<br/><span class="category">Category: Measurement Models / Measurement Results Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the result.</td></tr>
+<tr><td class="field-name">MeasurementKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the measurement that this result belongs to.</td></tr>
+<tr><td class="field-name">PropertyKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the property that this result refers to.</td></tr>
+<tr><td class="field-name">ResultValue</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The result of the measurement for this property. Not null if ResultStatus is IsValid.</td></tr>
+<tr><td class="field-name">ReferenceValue</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The reference value from user input. Optional.</td></tr>
+<tr><td class="field-name">ResultStatus</td><td class="field-type">byte</td><td><span class="required-badge">Required</span></td><td>The status of this result. Provides information about result quality. Set at bit level in a single unsigned byte (flags enumeration).</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

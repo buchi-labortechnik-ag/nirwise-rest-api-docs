@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>AuthLoginResponse</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>AuthLoginResponse</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">Response body from POST /api/v1.0/auth/login.
+<br/><span class="category">Category: Authentication, Security</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Success</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>True if authentication succeeded.</td></tr>
+<tr><td class="field-name">Token</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The bearer token. Format: Authorization: Bearer &lt;token&gt;</td></tr>
+<tr><td class="field-name">ExpiresAt</td><td class="field-type">DateTimeOffset</td><td><span class="nullable-badge">Nullable</span></td><td>UTC timestamp when the token expires. Sliding expiration refreshed on each valid request. Updated value also in X-Auth-Token-Expires response header.</td></tr>
+<tr><td class="field-name">ServerKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>Stable unique identifier for this server.</td></tr>
+<tr><td class="field-name">Error</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Error description when Success is false.</td></tr>
+<tr><td class="field-name">Message</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional informational message.</td></tr>
+<tr><td class="field-name">PublicKeyAsXml</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>Public encryption Key in XML format. The REST-client should encrypt data with OaepSHA256 padding and send as base64.</td></tr>
+</tbody></table>
+</body></html>

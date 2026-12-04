@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>HardwareCfg</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>HardwareCfg</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents a hardware configuration of the proximate instrument used for collecting measurements.<br/>
+The physical proximate instrument can have many hardware configurations.<br/>
+An application can be used for performing measurements only if it's compatible with the physical instrument.
+<br/><span class="category">Category: Instrument, Hardware, Configuration</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The global unique identifier of the instrument.</td></tr>
+<tr><td class="field-name">ComputerKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">WindowsVersion</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">HasUpView</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>True if the instrument is equipped with the up view.</td></tr>
+<tr><td class="field-name">HasDownView</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>True if the instrument is equipped with the down view.</td></tr>
+<tr><td class="field-name">DeviceSNR</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The serial number of the device. Never empty.</td></tr>
+<tr><td class="field-name">DeviceName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The name of the device.</td></tr>
+<tr><td class="field-name">FirmwareVersion</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The version of the firmware.</td></tr>
+<tr><td class="field-name">SoftwareVersion</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The version of NIRWise software.</td></tr>
+<tr><td class="field-name">LastUpdate</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The timestamp when this hardware configuration was updated.</td></tr>
+<tr><td class="field-name">LastUsed</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The timestamp when this hardware configuration was last used. Can determine the current hardware configuration.</td></tr>
+<tr><td class="field-name">NirSNR</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The serial number of the NIR Spectrometer. Never empty/null.</td></tr>
+<tr><td class="field-name">NirCoefficients</td><td class="field-type">double[]</td><td><span class="required-badge">Required</span></td><td>The coefficients of the NIR spectrometer. Used with pixels to compute wavelengths.</td></tr>
+<tr><td class="field-name">NirFirstPixel</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The first pixel/index for the NIR spectrum. Smaller than NirLastPixel.</td></tr>
+<tr><td class="field-name">NirLastPixel</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The last pixel/index for the NIR spectrum.</td></tr>
+<tr><td class="field-name">HasVIS</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>True if the instrument is equipped with the VIS Spectrometer.</td></tr>
+<tr><td class="field-name">VisSNR</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The serial number of the VIS Spectrometer. Not empty if HasVIS is True.</td></tr>
+<tr><td class="field-name">VisCoefficients</td><td class="field-type">double[]</td><td><span class="nullable-badge">Nullable</span></td><td>The VIS spectrometer coefficients. Not null if HasVIS is True.</td></tr>
+<tr><td class="field-name">VisFirstPixel</td><td class="field-type">int</td><td><span class="nullable-badge">Nullable</span></td><td>The first VIS pixel. Positive if HasVIS is True.</td></tr>
+<tr><td class="field-name">VisLastPixel</td><td class="field-type">int</td><td><span class="nullable-badge">Nullable</span></td><td>The last VIS pixel. Positive if HasVIS is True.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+<tr><td class="field-name">DeviceVariant</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">ComputeWavelengths</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>If True, it computes the wavelengths of the VIS and NIR spectrometers.</td></tr>
+<tr><td class="field-name">VisWavelengths</td><td class="field-type">float[]</td><td><span class="nullable-badge">Nullable</span></td><td>The wavelengths of the VIS spectrometer.</td></tr>
+<tr><td class="field-name">NirWavelengths</td><td class="field-type">float[]</td><td><span class="nullable-badge">Nullable</span></td><td>The wavelengths of the NIR spectrometer.</td></tr>
+</tbody></table>
+</body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Application</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>Application</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents the application that is used for collecting the measurement.<br/>
+An application has one or more properties that are used for measuring the results of the spectra.
+<br/><span class="category">Category: Application Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The global unique identifier of the application.</td></tr>
+<tr><td class="field-name">Name</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The name of the application. It's never empty. Case sensitive.</td></tr>
+<tr><td class="field-name">Alias</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The alias of the application; it may be null/empty.</td></tr>
+<tr><td class="field-name">Description</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional, the description of the application.</td></tr>
+<tr><td class="field-name">SOP</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>Optional, the SOP of the measurement.</td></tr>
+<tr><td class="field-name">CreatedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The timestamp the application was created.</td></tr>
+<tr><td class="field-name">ChangedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The timestamp of the last change of the application.</td></tr>
+<tr><td class="field-name">IsDeleted</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>Flag that indicates whether this application is logically deleted or not.</td></tr>
+<tr><td class="field-name">ViewType</td><td class="field-type"><a href="AppViewType.html" target="_self">AppViewType</a></td><td><span class="required-badge">Required</span></td><td>The type of the hardware view that must be used to collect the measurements for this application.</td></tr>
+<tr><td class="field-name">RotateSample</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>Flag that indicates whether the system should rotate the sample or not during the measurement.</td></tr>
+<tr><td class="field-name">MeasurementMode</td><td class="field-type"><a href="MeasurementMode.html" target="_self">MeasurementMode</a></td><td><span class="required-badge">Required</span></td><td>The type of the measurement mode that must be used to collect the measurements for this application.</td></tr>
+<tr><td class="field-name">SamplePresentationId</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The presentation used for collecting the measurements for this application. This field has usually the value "Default". It's never empty.</td></tr>
+<tr><td class="field-name">MeasurementDurationMs</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The duration of a measurement in milliseconds.</td></tr>
+<tr><td class="field-name">Selectable</td><td class="field-type">bool</td><td><span class="required-badge">Required</span></td><td>True if this application can be selected by the user to be used for measurements (in the HomeScreen).</td></tr>
+<tr><td class="field-name">HasMeasurements</td><td class="field-type">bool</td><td><span class="required-badge">Optional</span></td><td>True if this application has measurements. This is a computed field, it doesn't belong to Application.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

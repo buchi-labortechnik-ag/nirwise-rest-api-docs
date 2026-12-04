@@ -1,0 +1,438 @@
+﻿<!DOCTYPE html>
+
+<style>
+    body {
+        font-family: 'Roboto', 'Segoe UI', 'Arial', sans-serif;
+        font-size: 1.05em;
+        color: #222;
+        background: #fff;
+        margin: 32px;
+        padding: 1 1.5em;
+    }
+
+    pre {
+        background: #f5f5f5;
+        color: #2d2d2d;
+        border: 1px solid #bdbdbd;
+        border-radius: 4px;
+        padding: 1px;
+        font-family: 'Consolas', 'Menlo', 'Monaco', 'Courier New', monospace;
+        font-size: 1em;
+        margin: 0.8em 0;
+        max-width: 100%;
+        white-space: pre-wrap;
+    }
+
+        pre code {
+            background: none;
+            color: #c7254e; /* keep code red in blocks */
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: inherit;
+            margin: 0;
+        }
+
+        pre.preserve-format, pre.preserve-format code {
+            white-space: pre;
+            tab-size: 4; /* Chrome, Edge, Safari */
+            -moz-tab-size: 4; /* Firefox */
+        }
+
+
+    code {
+        background: #f5f5f5;
+        color: #c7254e;
+        padding: 1px 1px;
+        border: 1px solid #bdbdbd;
+        border-radius: 4px;
+        font-family: 'Consolas', 'Menlo', 'Monaco', 'Courier New', monospace;
+        font-size: 1em;
+        margin: 0;
+    }
+
+    pre.preserve-format {
+        background: #f5f5f5;
+        color: #2d2d2d;
+        border: 1px solid #bdbdbd;
+        border-radius: 4px;
+        padding: 12px 16px;
+        font-family: 'Consolas', 'Menlo', 'Monaco', 'Courier New', monospace;
+        font-size: 1em;
+        margin: 1em 0;
+        max-width: 100%;
+        white-space: pre; /* preserves tabs and line breaks */
+        overflow-x: auto;
+    }
+
+        pre.preserve-format code {
+            background: none;
+            color: inherit;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: inherit;
+            margin: 0;
+        }
+
+
+    /* Table styling */
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 1em;
+        margin-bottom: 1em;
+        background: #fff;
+        border: 1px solid #bdbdbd;
+        font-size: 1em;
+    }
+
+    th, td {
+        border: 1px solid #bdbdbd;
+        padding: 8px 12px;
+        text-align: left;
+    }
+
+    th {
+        background: #f0f0f0;
+        font-weight: bold;
+    }
+
+    tr:nth-child(even) {
+        background: #fafafa;
+    }
+</style>
+
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>NIRWise-REST</title>
+</head>
+<body>
+    <h1>Data Synchronization API</h1>
+
+    <span>
+        NIRWise synchronization mechanism is based on the table <code>ChangeHistory</code> which is used to store all changes made to the entities in the system. This table is updated every time an entity is created, updated or deleted. The table also stores information about file changes, such as creation, update or deletion of the data in the system. The table is reset when the system is started for the first time or when a backup restore is performed or when the system is reset manually by the user.<br />
+
+        <img src="ChangeHistory.table.png" />
+
+        <h4>How ChangeHistory works</h4>
+
+        Whenever a data change happens in the system, a new record is created in the table ChangeHistory.
+
+        The first record in this table is always a System-Reset.<br />
+        When new data is created, then a new record with OperationType set to <b>Entity-Create</b> or <b>File-Create</b> is created in this table.<br />
+        When the data is updated, then any previous <b>*-Update</b> record with the same itemKey is deleted and a new record <b>Entity-Update</b> or <b>File-Update</b> is created.<br />
+        When the data is deleted, then any previous <b>*-Create</b>, <b>*-Update</b> records with the same itemKey are deleted and a new record <b>Entity-Delete</b>/<b>File-Delete</b> is created.<br />
+
+        When a backup-restore is performed, the ChangeHistory table is reset and a new System-Reset record is created. The system will generate new records in the table ChangeHistory for every data-item in the restored database. The id of the changes will continue the values from the previous/replaced database<br />
+        When the system is reset manually by the user, the ChangeHistory table is reset and a new System-Reset record is created.<br />
+
+        The rest client interested in data synchronization will work mostly with two endpoints:<code>change-history</code> and <code>file-download</code>.
+
+        The endpoint change-history accepts four parameters and all of them are optional:
+        <ul>
+            <li><code>previousChangeId</code> - the id of the last change the rest client processed</li>
+            <li><code>timestampLocal</code> - the timestamp of the change</li>
+            <li><code>includeEntityInResponse</code> - if set to true, the response will include the entity that was changed</li>
+            <li><code>entitiesToIgnore</code> - a comma separated list of entities you are not interested in getting change information</li>
+        </ul>
+
+        If neither previousChangeId nor timestampLocal are provided, the response will be the (EntityName='System' and OperationType='Reset') which is the first record in the table ChangeHistory.<br />
+        If both previousChangeId and timestampLocal are provided, then the timestampLocal is ignored.<br />
+        If timestampLocal is set, then the response will be the first record in the table ChangeHistory with a timestamp immediately greater than the specified timestampLocal.<br />
+        If previousChangeId is set, then the response will be the first record in the table ChangeHistory with an id immediately greater than the specified previousChangeId.<br />
+
+        This endpoint returns an object with the following structure:
+        <img src="ChangeHistory.png" />
+
+        <table>
+            <tr>
+                <th>Property</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>long(Integer on 64 bit)</td>
+                <td>The id of the change</td>
+            </tr>
+            <tr>
+                <td>timestamp</td>
+                <td>DateTime</td>
+                <td>The timestamp of the change in local time</td>
+            </tr>
+            <tr>
+                <td>entityName</td>
+                <td>string</td>
+                <td>
+                    The name of the entity that was changed.<br />
+                    This can be one of the following: Application,Property,Measurement,Spectrum,,PropResult,AppLog,HardwareCfg,Bcv,BcvHistory,PRJ,CAL,RTF,Data-TSV,Local-TSV, or MD.
+                </td>
+            </tr>
+            <tr>
+                <td>operationType</td>
+                <td>string</td>
+                <td>
+                    The type of operation<br />
+                    This can have one of the following values: Entity-Create, Entity-Update, Entity-Delete, File-Create, File-Update, File-Delete, or Reset.
+                </td>
+
+            </tr>
+            <tr>
+                <td>itemKey</td>
+                <td>string</td>
+                <td>
+                    The key of the changed item<br />
+                    If the entityName starts with 'Entity-', then this field contains global unique identifier of the item that was changed.<br />
+                    If the entityName starts with 'File-', then this field contains the name of the file that was changed.<br />
+                </td>
+
+            </tr>
+            <tr>
+                <td>entity</td>
+                <td>object</td>
+                <td>
+                    The object of the entity that was changed<br />
+                    The value of this field is set only if the parameter includeEntityInResponse is set to true and only if operationType doesn't end with '-Delete'.<br />
+
+                </td>
+
+            </tr>
+        </table>
+
+    </span>
+
+    The rest client will usually call the endpoint change-history with the previousChangeId set to the id of the last change it processed.<br />
+    The REST service will return back the next record in the table ChangeHistory of which the id is immediately greater than the specified previousChangeId.<br />
+    If the endpoint returns back a record with EntityName=System  and OperationType=Reset, then the rest client should reset its state by deleting the entire data.<br />
+    Sometimes the endpoint change-history will return back the error code <code>409 Conflict</code>. This is because NIRWise needs all hardware resources for performing some operations triggered by the user and this includes: performing measurements, and computing calibrations models. In such a case, NIRWise returns a structure of type BusyResponse<br />
+
+    <b>BusyResponse</b>:
+<pre class="preserve-format">
+<code>
+        {
+            "timeToWaitMs": 3000,
+            "message": "NIRWise is performing parallel measurements"
+        }
+    </code>
+</pre>
+    The rest client should wait for the specified time and then retry the request to the endpoint change-history.<br />
+
+    <h4>
+        Workflow of the rest client:
+    </h4>
+<pre class="preserve-format">
+<code>
+        doContinue = true
+        while doContinue
+            call endpoint "change-history"
+            if response is successful
+                deserialize response as ChangeHistory
+                if operationType is "Entity-Create" or "Entity-Update"
+                    process the entity change (entity = changeHistory.Entity)
+                else if operationType is "File-Create" or "File-Update"
+                    fileName = changeHistory.itemKey
+                    call endpoint "file-download" with fileName
+                    store the file in local storage
+                else if operationType is "Entity-Delete"
+                    process the entity deletion (entityKey = changeHistory.itemKey)
+                else if operationType is "File-Delete"
+                    process the file deletion (fileName = changeHistory.itemKey)
+                else if operationType is "Reset"
+                    delete the entire local storage
+            else if response.ErrorCode == 409 // conflict
+                busyResponse = deserialize response as BusyResponse
+                wait for busyResponse.TimeToWaitMs milliseconds
+            else if response.Code == 400 // not found
+                doContinue = false // no new change to process
+            else
+                handle other error
+
+    </code>
+
+    
+</pre>
+
+    <h1>File Endpoints</h1>
+    NIRWise REST services exposes endpoints for getting information about files in the system and for downloading files. <br />
+Most of the file endpoints require a parameter called <i>fileLocation</i> that expects a predefined location of the file in the system.
+    The fileLocation can be one of the following:
+    <table>
+        <thead>
+            <tr>
+                <th>File Location</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>cal-root</td>
+                <td>
+                    The root folder of the calibrations.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Calibrations</code><br />
+                    Use for files with extensions: PRJ, CAL, RTF, MD.
+                </td>
+            </tr>
+            <tr>
+                <td>cal-data</td>
+                <td>
+                    The data folder for calibrations.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Calibrations\Data</code><br />
+                    Use for TSV files located in Calibrations\Data.
+                </td>
+            </tr>
+            <tr>
+                <td>cal-local</td>
+                <td>
+                    The local folder for calibrations.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Calibrations\Local</code><br />
+                    Use for TSV files stored in Calibrations\Local.
+                </td>
+            </tr>
+            <tr>
+                <td>cal-history</td>
+                <td>
+                    The history folder for calibrations.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Calibrations\History</code>
+                </td>
+            </tr>
+            <tr>
+                <td>data-root</td>
+                <td>
+                    The root folder for NIRWise data.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise</code>
+                </td>
+            </tr>
+            <tr>
+                <td>templates-root</td>
+                <td>
+                    The root folder for templates.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Templates</code>
+                </td>
+            </tr>
+            <tr>
+                <td>export-root</td>
+                <td>
+                    The root folder for exports.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Export</code>
+                </td>
+            </tr>
+            <tr>
+                <td>export-data</td>
+                <td>
+                    The data folder for exports.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Export\Data</code>
+                </td>
+            </tr>
+            <tr>
+                <td>export-lims</td>
+                <td>
+                    The LIMS folder for exports.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Export\LIMS</code>
+                </td>
+            </tr>
+            <tr>
+                <td>reports-root</td>
+                <td>
+                    The root folder for reports.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Reports</code>
+                </td>
+            </tr>
+            <tr>
+                <td>export-licenserequests</td>
+                <td>
+                    The folder for export license requests.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Export\LicenseRequests</code>
+                </td>
+            </tr>
+            <tr>
+                <td>logs-root</td>
+                <td>
+                    The root folder for logs.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Logs</code>
+                </td>
+            </tr>
+            <tr>
+                <td>logs-restapi</td>
+                <td>
+                    The folder for REST API logs.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Logs\RestAPI</code>
+                </td>
+            </tr>
+            <tr>
+                <td>logs-audit</td>
+                <td>
+                    The folder for REST API audit logs.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Logs\RestAPI\Audit</code>
+                </td>
+            </tr>
+            <tr>
+                <td>licenses</td>
+                <td>
+                    The folder for licenses.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\LicenseManager\Licenses</code>
+                </td>
+            </tr>
+            <tr>
+                <td>reports-systemtest</td>
+                <td>
+                    The folder for system test reports.<br />
+                    This usually points to:<br />
+                    <code>c:\ProgramData\Buchi\NIRWise\Reports\SystemTest</code>
+                </td>
+            </tr>
+            <tr>
+                <td>manual-backups</td>
+                <td>
+                    The folder for manual backups.<br />
+                    This usually points to:<br />
+                    <code>c:\NirWiseBackup</code><br />
+                    Can be changed via the environment variable <code>NIRWISE_MANUAL_BACKUPS_FOLDER_PATH</code>.
+                </td>
+            </tr>
+            <tr>
+                <td>automatic-backups</td>
+                <td>
+                    The folder for automatic backups.<br />
+                    This is by default the empty string.<br />
+                    Can be changed via the environment variable <code>NIRWISE_AUTOMATIC_BACKUPS_FOLDER_PATH</code>.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h1>BusyResponse</h1>
+    Any NIRWise REST endpoint may return sometimes the error code <code>409 Conflict</code>. This is because NIRWise needs all hardware resources for performing some operations triggered by the user and this includes: performing measurements, and computing calibrations models. In such a case, NIRWise returns a structure of type BusyResponse.<br /><br />
+    <span>
+        <b>BusyResponse</b>
+<pre class="preserve-format">
+<code>
+        {
+            "timeToWaitMs": 3000,
+            "message": "NIRWise is performing parallel measurements"
+        }
+    </code>
+</pre>
+    </span>
+    The rest client should wait for the specified time and then retry the request to the endpoint change-history.<br />
+
+
+</body>
+
+</html>

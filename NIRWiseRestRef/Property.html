@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Property</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>Property</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents the property that is used for measuring the results of the spectra.<br/>
+A property is a specific feature of the sample the application should monitor and perform results for.<br/>
+There is a 1-to-many relationship between an application and properties; an application has at least one property.
+<br/><span class="category">Category: Application Models</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The global unique identifier of the property.</td></tr>
+<tr><td class="field-name">ApplicationKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the application that this property belongs to.</td></tr>
+<tr><td class="field-name">Name</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The name of the property. It is unique within the scope of the application. It's never empty. It is composed of letters, digits, and underscores; it doesn't start with a digit.</td></tr>
+<tr><td class="field-name">Alias</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>The alias of the property; it may be null/empty.</td></tr>
+<tr><td class="field-name">DisplayName</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td></td></tr>
+<tr><td class="field-name">PredictionType</td><td class="field-type"><a href="PredictionType.html" target="_self">PredictionType</a></td><td><span class="required-badge">Required</span></td><td>The type of the algorithm that should be used for computing the results of this property.</td></tr>
+<tr><td class="field-name">ComputationFormula</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the PredictionType is CalculatedProperty. The expression of the formula that should be used for computing the results of this property.</td></tr>
+<tr><td class="field-name">PostPrediction</td><td class="field-type"><a href="PostPredictionType.html" target="_self">PostPredictionType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This is set only if the PredictionType is CalibrationModel. This field can have the value CalibrationBaseStandard only if this property is not called 'moisture' and the application has a property called 'Moisture' (case insensitive).</td></tr>
+<tr><td class="field-name">CalibrationBase</td><td class="field-type"><a href="CalibrationBaseStandardType.html" target="_self">CalibrationBaseStandardType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the field PostPrediction is set to CalibrationBaseStandard.</td></tr>
+<tr><td class="field-name">DisplayBase</td><td class="field-type"><a href="CalibrationBaseStandardType.html" target="_self">CalibrationBaseStandardType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the field PostPrediction is set to CalibrationBaseStandard.</td></tr>
+<tr><td class="field-name">Observer</td><td class="field-type"><a href="ObserverType.html" target="_self">ObserverType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the PredictionType is Color.</td></tr>
+<tr><td class="field-name">Illuminant</td><td class="field-type"><a href="IlluminantType.html" target="_self">IlluminantType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the PredictionType is Color.</td></tr>
+<tr><td class="field-name">Metric</td><td class="field-type"><a href="ColorMetricType.html" target="_self">ColorMetricType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the PredictionType is Color.</td></tr>
+<tr><td class="field-name">MetricElement</td><td class="field-type"><a href="ColorMetricElementType.html" target="_self">ColorMetricElementType</a></td><td><span class="nullable-badge">Nullable</span></td><td>This field is set only if the PredictionType is Color.</td></tr>
+<tr><td class="field-name">Decimals</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The number of decimals to use for displaying the results. The default value is 2.</td></tr>
+<tr><td class="field-name">SortOrder</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>The visible position of the result of this property in the list of displayed results of a measurement.</td></tr>
+<tr><td class="field-name">WavelengthRange</td><td class="field-type"><a href="WavelengthRange.html" target="_self">WavelengthRange</a></td><td><span class="required-badge">Required</span></td><td>The wavelength range that should be used for computing the results of this property.</td></tr>
+<tr><td class="field-name">Slope</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>The slope to use for correcting the results of this property.</td></tr>
+<tr><td class="field-name">Bias</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>The bias to use for correcting the results of this property.</td></tr>
+<tr><td class="field-name">CreatedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp the property was created.</td></tr>
+<tr><td class="field-name">ChangedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp of the last change of the property.</td></tr>
+<tr><td class="field-name">MaxLimit</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The maximum limit of the results of this property. It's optional; null is the default value.</td></tr>
+<tr><td class="field-name">MinLimit</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The minimum limit of the results of this property. It's optional; null is the default value.</td></tr>
+<tr><td class="field-name">MaxTolerance</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The maximum threshold of the results of this property. It's optional; null is the default value.</td></tr>
+<tr><td class="field-name">MinTolerance</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The minimum threshold of the results of this property. It's optional; null is the default value.</td></tr>
+<tr><td class="field-name">Target</td><td class="field-type">double</td><td><span class="nullable-badge">Nullable</span></td><td>The target value/desired of the results of this property.</td></tr>
+<tr><td class="field-name">MahalanobisLimit</td><td class="field-type">double</td><td><span class="required-badge">Required</span></td><td>The maximum limit of the Mahalanobis distance of the spectra for this property.</td></tr>
+<tr><td class="field-name">Unit</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>The unit of measurement of the results of this property.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

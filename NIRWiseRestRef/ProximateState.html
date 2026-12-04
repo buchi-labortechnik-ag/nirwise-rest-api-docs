@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProximateState - NIRWise REST API</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="model-page">
+    <h1>ProximateState</h1>
+    <p class="model-description">Represents the current state of the NIRWise/Proximate system.</p>
+    <h2>Fields</h2>
+    <table class="fields-table">
+        <thead><tr><th>Name</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td>State</td><td><a href="NirWiseState.html">NirWiseState</a></td><td>No</td><td>The current state of the system.</td></tr>
+            <tr><td>ActiveScreen</td><td>ActiveScreen</td><td>No</td><td>The currently active screen.</td></tr>
+            <tr><td>CurrentUser</td><td>string</td><td>No</td><td>The current user.</td></tr>
+            <tr><td>HomeAppKey</td><td>Guid</td><td>Yes</td><td>The key of the home application.</td></tr>
+            <tr><td>HomeAppName</td><td>string</td><td>Yes</td><td>The name of the home application.</td></tr>
+            <tr><td>HomeAppAlias</td><td>string</td><td>Yes</td><td>The alias of the home application.</td></tr>
+            <tr><td>CurrentHardwareCfgKey</td><td>Guid</td><td>Yes</td><td>The key of the current hardware configuration.</td></tr>
+            <tr><td>ComputerKey</td><td>Guid</td><td>No</td><td>The key of the computer.</td></tr>
+            <tr><td>ComputerName</td><td>string</td><td>No</td><td>The name of the computer.</td></tr>
+            <tr><td>DefaultGateway</td><td>string</td><td>No</td><td>The default gateway.</td></tr>
+            <tr><td>WindowsVersion</td><td>string</td><td>No</td><td>The Windows version.</td></tr>
+            <tr><td>WindowsEdition</td><td>string</td><td>No</td><td>The Windows edition.</td></tr>
+            <tr><td>HomeAppDisplayName</td><td>string</td><td>Yes</td><td>Returns the Alias if not null/empty, otherwise the Name.</td></tr>
+            <tr><td>Other</td><td>string</td><td>Yes</td><td></td></tr>
+            <tr><td>ProximateTimeZone</td><td>string</td><td>No</td><td>The time zone of the Proximate system.</td></tr>
+            <tr><td>ProximateCurrentTimeUtc</td><td>DateTime</td><td>No</td><td>The current UTC time of the Proximate system.</td></tr>
+        </tbody>
+    </table>
+</body>
+</html>

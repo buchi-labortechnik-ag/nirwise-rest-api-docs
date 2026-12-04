@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>BcvHistory</title><link rel="stylesheet" href="styles.css"></head>
+<body class="model-page">
+<h1>BcvHistory</h1>
+<span class="model-kind class-kind">Class</span>
+<p class="model-description">It represents a history item of a <a href="Bcv.html">Bcv</a>.
+<br/><span class="category">Category: Calibration and Configuration Data</span></p>
+<table class="fields-table"><thead><tr><th>Field</th><th>Type</th><th>Nullable</th><th>Description</th></tr></thead><tbody>
+<tr><td class="field-name">Key</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the BcvHistory item.</td></tr>
+<tr><td class="field-name">BaselineCorrectionKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The key of the Bcv that this history item belongs to.</td></tr>
+<tr><td class="field-name">ViewType</td><td class="field-type"><a href="AppViewType.html" target="_self">AppViewType</a></td><td><span class="required-badge">Required</span></td><td>The type of the hardware view.</td></tr>
+<tr><td class="field-name">SamplePresentationId</td><td class="field-type">string</td><td><span class="required-badge">Required</span></td><td>Usually 'default'.</td></tr>
+<tr><td class="field-name">MeasurementMode</td><td class="field-type"><a href="MeasurementMode.html" target="_self">MeasurementMode</a></td><td><span class="required-badge">Required</span></td><td>The type of measurement mode.</td></tr>
+<tr><td class="field-name">ExternalReferenceKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The Key of the external reference.</td></tr>
+<tr><td class="field-name">CreatedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp created.</td></tr>
+<tr><td class="field-name">ChangedAt</td><td class="field-type">DateTime</td><td><span class="required-badge">Required</span></td><td>The UTC timestamp of the last change.</td></tr>
+<tr><td class="field-name">NirTargetExposureTimeMicro</td><td class="field-type">int</td><td><span class="required-badge">Required</span></td><td>NIR target exposure time in microseconds.</td></tr>
+<tr><td class="field-name">NirTargetSaturation</td><td class="field-type">float</td><td><span class="required-badge">Required</span></td><td>NIR target saturation (0 to 1).</td></tr>
+<tr><td class="field-name">NirCorrectionVector</td><td class="field-type">double[]</td><td><span class="required-badge">Required</span></td><td>Correction vector for NIR spectrum.</td></tr>
+<tr><td class="field-name">VisTargetExposureTimeMicro</td><td class="field-type">int</td><td><span class="nullable-badge">Nullable</span></td><td>VIS exposure time in microseconds.</td></tr>
+<tr><td class="field-name">VisTargetSaturation</td><td class="field-type">float</td><td><span class="nullable-badge">Nullable</span></td><td>VIS target saturation (0 to 1).</td></tr>
+<tr><td class="field-name">VisCorrectionVector</td><td class="field-type">double[]</td><td><span class="required-badge">Required</span></td><td>Correction vector for VIS spectrum.</td></tr>
+<tr><td class="field-name">HardwareConfigKey</td><td class="field-type">Guid</td><td><span class="required-badge">Required</span></td><td>The key of the hardware configuration.</td></tr>
+<tr><td class="field-name">Other</td><td class="field-type">string</td><td><span class="nullable-badge">Nullable</span></td><td></td></tr>
+</tbody></table>
+</body></html>

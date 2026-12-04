@@ -1,0 +1,694 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIRWise OData — REST API</title>
+    <style>
+        :root {
+            --primary: #5a7d9a;
+            --primary-light: #edf1f5;
+            --primary-dark: #3d5a73;
+            --bg: #ffffff;
+            --bg-alt: #f8f9fa;
+            --border: #dee2e6;
+            --text: #212529;
+            --text-muted: #6c757d;
+            --code-fg: #c0524d;
+            --code-bg: #f5f7f9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.7;
+        }
+
+        /* ── Page layout ── */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-dark), #4a6670);
+            color: #fff;
+            padding: 20px 40px;
+        }
+        .page-header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: 0.02em; }
+        .page-header p  { font-size: 0.88rem; opacity: 0.82; margin-top: 4px; }
+
+        .page-body {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 36px 40px 60px;
+        }
+
+        /* ── Typography ── */
+        h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 6px;
+            margin: 36px 0 14px;
+        }
+        h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 24px 0 8px;
+        }
+        h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin: 18px 0 6px;
+        }
+        p { margin-bottom: 12px; }
+
+        /* ── Inline code ── */
+        code {
+            background: var(--code-bg);
+            color: var(--code-fg);
+            padding: 1px 5px;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.875em;
+        }
+
+        /* ── Code blocks ── */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--primary);
+            border-radius: 4px;
+            padding: 14px 16px;
+            margin: 10px 0 16px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--text);
+            font-size: 0.875rem;
+        }
+
+        /* ── Tables ── */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12px 0 20px;
+            font-size: 0.88rem;
+            background: var(--bg);
+        }
+        thead th {
+            background: var(--bg-alt);
+            text-align: left;
+            padding: 9px 14px;
+            border-bottom: 2px solid var(--border);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+        tbody td {
+            padding: 9px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+        tbody tr:hover td { background: var(--primary-light); }
+        td:first-child { white-space: nowrap; }
+        td:first-child code { font-weight: 700; color: var(--primary-dark); background: none; border: none; padding: 0; }
+
+        /* ── Operator table variant — first col wider ── */
+        .op-table td:first-child { width: 110px; }
+
+        /* ── Info / note box ── */
+        .note {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 14px 0;
+            font-size: 0.88rem;
+            color: var(--text);
+        }
+
+        /* ── Links ── */
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; color: var(--primary-dark); }
+
+        /* ── Section divider ── */
+        .section-group { margin-top: 10px; }
+        .entity-links a { display: inline-block; margin-right: 16px; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>NIRWise OData</h1>
+    <p>Querying and updating NIRWise data with OData query options</p>
+</div>
+
+<div class="page-body">
+
+    <p>
+        OData is a standard protocol for building and consuming RESTful APIs.
+        NIRWise-OData supports the <strong>GET</strong> and <strong>PATCH</strong> methods on OData endpoints.
+        Clients can query data using the standard OData query options listed below.
+    </p>
+
+    <table>
+        <thead><tr><th>Query Option</th><th>Description</th></tr></thead>
+        <tbody>
+            <tr><td><code>$filter</code></td><td>Filters results based on specified criteria. Example: <code>$filter=Alias eq 'Meat'</code> retrieves Application entities where Alias is <em>Meat</em>.</td></tr>
+            <tr><td><code>$select</code></td><td>Returns only specific fields. Example: <code>$select=Name,Alias,ViewType,MeasurementMode</code>.</td></tr>
+            <tr><td><code>$orderby</code></td><td>Sorts results. Example: <code>$orderby=ViewType desc,CreatedAt</code> sorts by ViewType descending, then CreatedAt ascending.</td></tr>
+            <tr><td><code>$count</code></td><td>Includes the total count of matching results in the response. Useful for pagination together with <code>$skip</code> and <code>$top</code>.</td></tr>
+            <tr><td><code>$skip</code></td><td>Skips a number of results (applied after <code>$filter</code> and <code>$orderby</code>). Example: <code>$skip=10</code>.</td></tr>
+            <tr><td><code>$top</code></td><td>Limits the number of results returned (applied last). Example: <code>$top=5</code>.</td></tr>
+            <tr><td><code>$expand</code></td><td>Retrieves related entities inline. Example: <code>$expand=Results,Spectrum</code>.</td></tr>
+        </tbody>
+    </table>
+
+    <!-- ═══════════════════════════════ FIELD NAMES ═══════════════════════════════ -->
+    <h2>Field Name Casing</h2>
+    <p>
+        Field names in OData queries must use <strong>PascalCase</strong> — matching the C# property names, not the camelCase JSON representation.
+        For example, use <code>$filter=Alias eq 'Meat'</code>, not <code>$filter=alias eq 'Meat'</code>.
+    </p>
+    <p>For the complete list of field names, data types, and enumerations for each entity refer to:</p>
+    <div class="entity-links">
+        <a href="NIRWiseRestRef/Application.html">Application</a>
+        <a href="NIRWiseRestRef/Measurement.html">Measurement</a>
+        <a href="NIRWiseRestRef/Bcv.html">Bcv</a>
+        <a href="NIRWiseRestRef/HardwareCfg.html">HardwareCfg</a>
+    </div>
+
+    <!-- ═══════════════════════════════ CONSTANTS ═══════════════════════════════ -->
+    <h2>Constants</h2>
+
+    <h4>String</h4>
+    <p>Enclose string values in single quotes. Example: <code>'Moisture'</code></p>
+
+    <h4>Numeric</h4>
+    <p>Use a dot as the decimal separator. Example: <code>3.05</code></p>
+
+    <h4>Boolean</h4>
+    <p><code>true</code> &nbsp;/&nbsp; <code>false</code></p>
+
+    <h4>DateTime</h4>
+    <p>Use ISO 8601 format: <code>yyyy-MM-ddTHH:mm:ssZ</code>.<br/>
+    Example: <code>2023-10-01T12:00:00Z</code> (UTC) &nbsp;or&nbsp; <code>2023-10-01T12:00:00+02:00</code> (with offset).</p>
+
+    <h4>Null</h4>
+    <p><code>null</code></p>
+
+    <h4>Enumeration</h4>
+    <p>
+        Enumeration constants follow the pattern <code>Namespace.EnumName'ConstantName'</code>.
+        In NIRWise-OData, all enumerations belong to the namespace <code>NIRWise</code>.
+    </p>
+    <pre><code>NIRWise.MeasurementMode'DiffuseReflection'
+NIRWise.AppViewType'Up'
+NIRWise.WavelengthRange'NirVis'
+NIRWise.PostPredictionType'PredictedValue'
+NIRWise.PredictionType'Color'</code></pre>
+    <p>Example fields of enumeration type:</p>
+    <pre><code>Application.ViewType
+Application.MeasurementMode
+Property.WavelengthRange
+Property.PredictionType
+Property.PostPrediction</code></pre>
+
+    <!-- ═══════════════════════════════ $FILTER ═══════════════════════════════ -->
+    <h2>More on $filter</h2>
+    <p>Pattern: <code>$filter={criteria}</code>. The criteria are built with operators and functions:</p>
+
+    <table class="op-table">
+        <thead><tr><th>Operator</th><th>Description &amp; Examples</th></tr></thead>
+        <tbody>
+            <tr>
+                <td><code>eq</code></td>
+                <td>Equal to<br/>
+                    <pre><code>ViewType eq NIRWise.AppViewType'Down'
+Alias eq 'Protein'</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>ne</code></td>
+                <td>Not equal to<br/>
+                    <pre><code>PredictionType ne NIRWise.PredictionType'CalibrationModel'</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>gt</code></td>
+                <td>Greater than<br/>
+                    <pre><code>Target gt 13.05</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>ge</code></td>
+                <td>Greater than or equal to<br/>
+                    <pre><code>ReferenceValue ge 7.5</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>lt</code></td>
+                <td>Less than<br/>
+                    <pre><code>ResultValue lt 13.05</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>le</code></td>
+                <td>Less than or equal to<br/>
+                    <pre><code>ResultValue le 13.05</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>and</code></td>
+                <td>Logical AND<br/>
+                    <pre><code>ReferenceValue ge 7.5 and ResultValue lt 7.4</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>or</code></td>
+                <td>Logical OR<br/>
+                    <pre><code>PredictionType eq NIRWise.PredictionType'CalibrationModel'
+  or WavelengthRange eq NIRWise.WavelengthRange'Nir'</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>not</code></td>
+                <td>Logical NOT<br/>
+                    <pre><code>PredictionType eq NIRWise.PredictionType'CalibrationModel'
+  and not contains(Name,'Moisture')</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>contains</code></td>
+                <td>String contains substring<br/>
+                    <pre><code>contains(Name,'Moisture')</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>startswith</code></td>
+                <td>String starts with substring<br/>
+                    <pre><code>startswith(Alias,'Moisture')</code></pre>
+                </td>
+            </tr>
+            <tr>
+                <td><code>endswith</code></td>
+                <td>String ends with substring<br/>
+                    <pre><code>endswith(Alias,'sture')</code></pre>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- ═══════════════════════════════ $SELECT ═══════════════════════════════ -->
+    <h2>More on $select</h2>
+    <p>
+        Use <code>$select</code> to fetch only the fields you need, reducing payload size and improving performance.
+        Separate multiple fields with commas. Omit the option (or use <code>$select=*</code>) to retrieve all fields.
+    </p>
+    <pre><code>$select=Name,Alias,ViewType,MeasurementMode</code></pre>
+
+    <!-- ═══════════════════════════════ $ORDERBY ═══════════════════════════════ -->
+    <h2>More on $orderby</h2>
+    <p>
+        Sort by one or more fields using <code>asc</code> (default) or <code>desc</code>. Separate multiple fields with commas.
+    </p>
+    <pre><code>$orderby=ViewType desc,CreatedAt</code></pre>
+
+    <!-- ═══════════════════════════════ $COUNT ═══════════════════════════════ -->
+    <h2>More on $count</h2>
+    <p>Returns the total number of results matching the filter criteria alongside the data. Useful for pagination.</p>
+    <pre><code>$count=true</code></pre>
+
+    <!-- ═══════════════════════════════ $SKIP ═══════════════════════════════ -->
+    <h2>More on $skip</h2>
+    <p>
+        Skips the specified number of results. Applied after <code>$filter</code> and <code>$orderby</code>.
+    </p>
+    <pre><code>$skip=3</code></pre>
+
+    <!-- ═══════════════════════════════ $TOP ═══════════════════════════════ -->
+    <h2>More on $top</h2>
+    <p>
+        Limits the number of results returned. Applied last, after <code>$filter</code>, <code>$orderby</code>, and <code>$skip</code>.
+    </p>
+    <pre><code>$top=5</code></pre>
+
+    <!-- ═══════════════════════════════ $EXPAND ═══════════════════════════════ -->
+    <h2>More on $expand</h2>
+    <p>
+        Retrieves related entities inline. Objects with navigable relations:
+        <strong>AppExt</strong> → Properties &nbsp;|&nbsp;
+        <strong>Measurement</strong> → Results, Spectrum.
+    </p>
+    <pre><code>$expand=Results,Spectrum</code></pre>
+
+    <p>
+        Expansions also accept nested query options (<code>$filter</code>, <code>$select</code>, <code>$orderby</code>, <code>$skip</code>, <code>$top</code>).
+        Nested options are enclosed in parentheses and separated by semicolons (<code>;</code>).
+        Multiple top-level OData options are separated by ampersand (<code>&amp;</code>).
+    </p>
+
+    <p>Complete example combining all options:</p>
+    <pre><code>/odata/v1.0/MeasExt
+  ?$filter=UsedForCalibration eq true
+  &amp;$select=SampleId,Order,Note
+  &amp;$orderby=Order desc,SampleId
+  &amp;$count=true
+  &amp;$skip=3
+  &amp;$top=5
+  &amp;$expand=Results,Spectrum</code></pre>
+
+    <p>Same query with nested options on the expansion:</p>
+    <pre><code>/odata/v1.0/MeasExt
+  ?$filter=UsedForCalibration eq true
+  &amp;$select=SampleId,Order,Note
+  &amp;$orderby=Order desc,SampleId
+  &amp;$count=true
+  &amp;$skip=3
+  &amp;$top=5
+  &amp;$expand=Results($select=ReferenceValue,ResultValue;$orderby=ResultValue),Spectrum</code></pre>
+
+    <!-- ═══════════════════════════════ EXAMPLES ═══════════════════════════════ -->
+    <h2>Query Examples</h2>
+    <p>
+        The examples below cover both supported OData relationships:
+        <strong>AppExt → Properties</strong> and <strong>MeasExt → Results</strong>.
+        Each example is self-contained and can be used directly in a browser or HTTP client.
+    </p>
+
+    <!-- ── AppExt examples ── -->
+    <h3>AppExt — Application queries</h3>
+
+    <h4>String filter — applications whose name contains "Wheat"</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=contains(Name,'Wheat')</code></pre>
+
+    <h4>String filter — alias starts with "W" (case-sensitive)</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=startswith(Alias,'W')</code></pre>
+
+    <h4>Enum filter — applications configured for the Down view</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=ViewType eq NIRWise.AppViewType'Down'</code></pre>
+
+    <h4>Enum filter — applications using Transflection measurement mode</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=MeasurementMode eq NIRWise.MeasurementMode'Transflection'</code></pre>
+
+    <h4>Boolean filter — selectable and not deleted</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=Selectable eq true and IsDeleted eq false</code></pre>
+
+    <h4>DateTime filter — applications created after a specific date</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=CreatedAt gt 2024-01-01T00:00:00Z</code></pre>
+
+    <h4>DateTime filter — applications changed within a date range</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=ChangedAt ge 2024-06-01T00:00:00Z and ChangedAt lt 2024-12-31T23:59:59Z</code></pre>
+
+    <h4>Numeric filter — measurement duration longer than 2 seconds</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=MeasurementDurationMs gt 2000</code></pre>
+
+    <h4>$select — return only name, alias, and view type</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$select=Name,Alias,ViewType</code></pre>
+
+    <h4>$orderby + $top + $skip — paginate sorted results (page 2, 10 items per page)</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$orderby=Name asc
+  &amp;$skip=10
+  &amp;$top=10</code></pre>
+
+    <h4>$count — total number of non-deleted applications</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=IsDeleted eq false
+  &amp;$count=true
+  &amp;$top=0</code></pre>
+    <p class="note">Setting <code>$top=0</code> together with <code>$count=true</code> returns only the count without any data items.</p>
+
+    <h4>$expand Properties — applications with their properties included</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=IsDeleted eq false
+  &amp;$expand=Properties</code></pre>
+
+    <h4>$expand Properties with $select on both levels — minimal payload</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$select=Name,Alias,ViewType
+  &amp;$expand=Properties($select=Name,PredictionType,WavelengthRange,Unit)</code></pre>
+
+    <h4>$expand Properties with nested enum filter — only CalibrationModel properties</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$select=Name,Alias
+  &amp;$expand=Properties($filter=PredictionType eq NIRWise.PredictionType'CalibrationModel';$select=Name,WavelengthRange,Slope,Bias)</code></pre>
+
+    <h4>$expand Properties with nested $orderby and $top — top 3 properties by SortOrder</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=contains(Name,'Grain')
+  &amp;$expand=Properties($orderby=SortOrder asc;$top=3;$select=Name,SortOrder,Decimals)</code></pre>
+
+    <h4>Combined — Down-view apps created in 2024, with NIR properties, paginated</h4>
+    <pre><code>/odata/v1.0/AppExtList
+  ?$filter=ViewType eq NIRWise.AppViewType'Down'
+    and CreatedAt ge 2024-01-01T00:00:00Z
+    and IsDeleted eq false
+  &amp;$select=Name,Alias,CreatedAt,MeasurementDurationMs
+  &amp;$orderby=CreatedAt desc
+  &amp;$skip=0
+  &amp;$top=20
+  &amp;$count=true
+  &amp;$expand=Properties($filter=WavelengthRange eq NIRWise.WavelengthRange'Nir';$select=Name,Unit,Target;$orderby=SortOrder)</code></pre>
+
+    <!-- ── MeasExt examples ── -->
+    <h3>MeasExt — Measurement queries</h3>
+
+    <h4>Guid filter — measurements belonging to a specific application</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=ApplicationKey eq a1b2c3d4-e5f6-7890-abcd-ef1234567890</code></pre>
+
+    <h4>String filter — measurements whose SampleId contains "Batch"</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=contains(SampleId,'Batch')</code></pre>
+
+    <h4>String filter — measurements whose Order ends with "-A"</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=endswith(Order,'-A')</code></pre>
+
+    <h4>Boolean filter — measurements flagged for calibration</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=OnlyWithRefValues
+  &amp;$filter=UsedForCalibration eq true</code></pre>
+
+    <h4>DateTime filter — measurements collected today (UTC)</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=CreatedAt ge 2025-01-01T00:00:00Z and CreatedAt lt 2025-01-02T00:00:00Z</code></pre>
+
+    <h4>Numeric filter — measurements collected with more than 32 scans and high humidity</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=Scans gt 32 and SystemHumidity gt 60.0</code></pre>
+
+    <h4>Numeric filter — measurements collected at temperatures between 18 °C and 25 °C</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=SystemTemperature ge 18.0 and SystemTemperature le 25.0</code></pre>
+
+    <h4>Guid filter — measurements collected by a specific instrument</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=HardwareConfigurationKey eq a1b2c3d4-e5f6-7890-abcd-ef1234567890</code></pre>
+
+    <h4>$select — return only key, sampleId, createdAt, and usedForCalibration</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$select=Key,SampleId,CreatedAt,UsedForCalibration</code></pre>
+
+    <h4>$orderby + $skip + $top — most recent 25 measurements, skipping the first 50</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$orderby=CreatedAt desc
+  &amp;$skip=50
+  &amp;$top=25</code></pre>
+
+    <h4>$count — total measurements with reference values</h4>
+    <pre><code>/odata/v1.0/MeasCounter
+  ?refValuesFilterBy=OnlyWithRefValues
+  &amp;$filter=UsedForCalibration eq true</code></pre>
+
+    <h4>$expand Results — measurements with all their results</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=UsedForCalibration eq true
+  &amp;$expand=Results</code></pre>
+
+    <h4>$expand Results with $select on both levels — minimal payload for calibration export</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=OnlyWithRefValues
+  &amp;$select=Key,SampleId,Order,CreatedAt
+  &amp;$expand=Results($select=PropertyKey,ResultValue,ReferenceValue,ResultStatus)</code></pre>
+
+    <h4>$expand Results with nested numeric filter — only results with ReferenceValue set</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=OnlyWithRefValues
+  &amp;$select=SampleId,CreatedAt
+  &amp;$expand=Results($filter=ReferenceValue ne null;$select=PropertyKey,ResultValue,ReferenceValue)</code></pre>
+
+    <h4>$expand Results with nested $orderby — results sorted by PropertyKey</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=All
+  &amp;$filter=contains(SampleId,'QC')
+  &amp;$expand=Results($orderby=PropertyKey;$select=PropertyKey,ResultValue,ReferenceValue)</code></pre>
+
+    <h4>Combined — calibration export: recent flagged measurements with selected result fields, paginated</h4>
+    <pre><code>/odata/v1.0/MeasExtList
+  ?refValuesFilterBy=OnlyWithRefValues
+  &amp;$filter=UsedForCalibration eq true
+    and CreatedAt ge 2024-01-01T00:00:00Z
+    and ApplicationKey eq a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  &amp;$select=Key,SampleId,Order,CreatedAt,SystemTemperature,SystemHumidity
+  &amp;$orderby=CreatedAt desc
+  &amp;$skip=0
+  &amp;$top=50
+  &amp;$count=true
+  &amp;$expand=Results($filter=ReferenceValue ne null;$select=PropertyKey,ResultValue,ReferenceValue;$orderby=PropertyKey)</code></pre>
+
+    <h4>Stream variant — same query using the stream endpoint (no item threshold)</h4>
+    <pre><code>/odata/v1.0/MeasExtStream
+  ?refValuesFilterBy=OnlyWithRefValues
+  &amp;$filter=UsedForCalibration eq true
+    and CreatedAt ge 2024-01-01T00:00:00Z
+    and ApplicationKey eq a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  &amp;$select=Key,SampleId,Order,CreatedAt
+  &amp;$orderby=CreatedAt desc
+  &amp;$expand=Results($filter=ReferenceValue ne null;$select=PropertyKey,ResultValue,ReferenceValue)</code></pre>
+
+    <!-- ═══════════════════════════════ PATCH ═══════════════════════════════ -->
+    <h2>OData PATCH</h2>
+    <p>
+        Most OData endpoints support PATCH for partial entity updates.
+        Set the <code>Content-Type</code> header to <code>application/json</code> and send a JSON body containing only the fields to update.
+    </p>
+    <p>Example — update only <code>referenceValue</code> and <code>resultStatus</code> of a PropResult:</p>
+    <pre><code>{
+  "referenceValue": 3.07,
+  "resultStatus": 213
+}</code></pre>
+
+    <!-- ═══════════════════════════════ THRESHOLDS ═══════════════════════════════ -->
+    <h2>Result Thresholds</h2>
+    <p>
+        NIRWise enforces maximum item limits on all List endpoints. Stream endpoints are not subject to these limits.
+    </p>
+    <table>
+        <thead><tr><th>Constant</th><th>Max Items</th></tr></thead>
+        <tbody>
+            <tr><td><code>AppMaxTop / AppMaxPageSize</code></td><td>500</td></tr>
+            <tr><td><code>PropMaxTop / PropMaxPageSize</code></td><td>500</td></tr>
+            <tr><td><code>MeasMaxTop / MeasMaxPageSize</code></td><td>500</td></tr>
+            <tr><td><code>PropResultMaxTop / PropResultMaxPageSize</code></td><td>500</td></tr>
+            <tr><td><code>AppExtMaxTop / AppExtMaxPageSize</code></td><td>100</td></tr>
+            <tr><td><code>AppLogMaxTop / AppLogMaxPageSize</code></td><td>100</td></tr>
+            <tr><td><code>MeasExtMaxTop / MeasExtMaxPageSize</code></td><td>50</td></tr>
+            <tr><td><code>BcvMaxTop / BcvMaxPageSize</code></td><td>30</td></tr>
+            <tr><td><code>BcvHistoryMaxTop / BcvHistoryMaxPageSize</code></td><td>30</td></tr>
+            <tr><td><code>HardwareCfgMaxTop / HardwareCfgMaxPageSize</code></td><td>30</td></tr>
+        </tbody>
+    </table>
+
+    <!-- ═══════════════════════════════ LIST vs STREAM ═══════════════════════════════ -->
+    <h2>List vs. Stream Endpoints</h2>
+    <p>
+        Endpoint names ending in <code>List</code> load the entire result set into memory before sending the response.
+        They are subject to the thresholds above.
+    </p>
+    <p>
+        Endpoint names ending in <code>Stream</code> produce items one by one as the client reads them, keeping memory usage low.
+        Stream endpoints have no item threshold, but the client must process data incrementally rather than waiting for a complete response.
+    </p>
+
+    <h3>C# Streaming Client Example</h3>
+    <p>
+        The snippet below shows how to consume a streaming endpoint on the client side.
+        It depends on the <code>MeasExt</code> model — either reference <code>NIRWise.REST.Service.Models.dll</code> or provide your own definition.
+    </p>
+    <pre><code>async Task Main()
+{
+    var httpClient = new HttpClient
+    {
+        BaseAddress = new Uri("http://localhost:46733/odata/v1.0/")
+    };
+    httpClient.Timeout = TimeSpan.FromMinutes(10);
+
+    var restClient = new StreamingRestClient(httpClient);
+
+    string queryArguments = "refValuesFilterBy=OnlyWithRefValues";
+    string odataQuery = "$select=SampleId,CreatedAt"
+                      + "&$expand=Results($select=PropertyName,PredictionType,ResultValue,ReferenceValue),Spectrum";
+    string uri = $"MeasExtStream?{queryArguments}&{odataQuery}";
+
+    var stream = restClient.GetMeasurementsStreamAsync(uri);
+
+    Console.WriteLine("Start consuming measurements from stream");
+
+    await foreach (var measurement in stream)
+    {
+        Console.WriteLine($"Key: {measurement.Key}  SampleId: {measurement.SampleId}"
+                        + $"  SpectrumPoints: {measurement.Spectrum.Absorbance.Length}");
+
+        foreach (var result in measurement.Results)
+        {
+            Console.WriteLine($"\t{result.PropertyName}"
+                            + $"  Result: {result.ResultValue}"
+                            + $"  Ref: {result.ReferenceValue}");
+        }
+    }
+}
+
+public class StreamingRestClient(HttpClient httpClient)
+{
+    // MeasExt is in NIRWise.REST.Service.Models.dll — reference it or define your own.
+    public async IAsyncEnumerable&lt;MeasExt&gt; GetMeasurementsStreamAsync(string requestUri)
+    {
+        using var response = await httpClient.GetAsync(
+            requestUri, HttpCompletionOption.ResponseHeadersRead);
+
+        response.EnsureSuccessStatusCode();
+
+        using var responseStream = await response.Content.ReadAsStreamAsync();
+
+        var jsonOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter() }
+        };
+
+        await foreach (var measurement in JsonSerializer
+            .DeserializeAsyncEnumerable&lt;MeasExt&gt;(responseStream, jsonOptions))
+        {
+            yield return measurement;
+        }
+    }
+}</code></pre>
+
+</div>
+</body>
+</html>
